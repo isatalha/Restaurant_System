@@ -1,0 +1,99 @@
+﻿namespace Restorant_Management
+{
+    partial class loginForm
+    {
+        /// <summary>
+        ///  Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        ///  Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        ///  Required method for Designer support - do not modify
+        ///  the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            userName = new TextBox();
+            password = new TextBox();
+            login = new Button();
+            passwordReset = new Button();
+            SuspendLayout();
+            // 
+            // userName
+            // 
+            userName.AcceptsTab = true;
+            userName.Location = new Point(262, 118);
+            userName.Name = "userName";
+            userName.PlaceholderText = "Kullanici Adi";
+            userName.Size = new Size(125, 27);
+            userName.TabIndex = 0;
+            // 
+            // password
+            // 
+            password.AcceptsTab = true;
+            password.Location = new Point(262, 161);
+            password.Name = "password";
+            password.PlaceholderText = "Sifre";
+            password.Size = new Size(125, 27);
+            password.TabIndex = 1;
+            password.UseSystemPasswordChar = true;
+            // 
+            // login
+            // 
+            login.Location = new Point(262, 211);
+            login.Name = "login";
+            login.Size = new Size(125, 26);
+            login.TabIndex = 2;
+            login.Text = "Giris Yap";
+            login.UseVisualStyleBackColor = true;
+            login.Click += login_Click;
+            // 
+            // passwordReset
+            // 
+            passwordReset.Location = new Point(262, 243);
+            passwordReset.Name = "passwordReset";
+            passwordReset.Size = new Size(125, 29);
+            passwordReset.TabIndex = 3;
+            passwordReset.Text = "Sifremi Unuttum";
+            passwordReset.UseVisualStyleBackColor = true;
+            passwordReset.Click += passwordReset_Click;
+            // 
+            // loginForm
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(800, 450);
+            Controls.Add(passwordReset);
+            Controls.Add(login);
+            Controls.Add(password);
+            Controls.Add(userName);
+            Name = "loginForm";
+            Text = "Form1";
+            Load += loginForm_Load;
+            ResumeLayout(false);
+            PerformLayout();
+        }
+
+        #endregion
+
+        private TextBox userName;
+        private TextBox password;
+        private Button login;
+        private Button passwordReset;
+    }
+}
