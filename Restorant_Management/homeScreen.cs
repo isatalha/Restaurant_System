@@ -14,6 +14,8 @@ namespace Restorant_Management
     public partial class homeScreen : Form
     {
         DatabaseConnection db = new DatabaseConnection();
+        
+
 
         private void item_OnSelect(object sender, EventArgs e)
         {
@@ -70,6 +72,22 @@ namespace Restorant_Management
         private void homeScreen_Load(object sender, EventArgs e)
         {
             getItems();
+            lblUser.Text = ActiveUser.username;
+            
+            if (ActiveUser.role == 3) // yonetici rolu
+            {
+                
+            }
+            else if (ActiveUser.role == 2) // calisan rolu
+            {
+                addProduct.Visible = false;
+                addUser.Visible = false;
+            }
+            else if (ActiveUser.role == 1) // genel rol
+            {
+                addProduct.Visible = false;
+                addUser.Visible = false;
+            }
 
         }
 
@@ -85,6 +103,8 @@ namespace Restorant_Management
             while (db.dataReader.Read())
             {
                 ProductCard item = new ProductCard();
+
+                
 
                 item.ProductName = db.dataReader["Name"].ToString();
                 item.ProductPrice = db.dataReader["Price"].ToString() + " ₺";
@@ -137,24 +157,26 @@ namespace Restorant_Management
                     totalAmount += item.TotalPrice;
                 }
             }
+            int tableNumber = Convert.ToInt32(tableNo.Value);
 
             db.connection.Open();
             SqlTransaction transaction = db.connection.BeginTransaction();
 
             try
             {
-                string orderQuery = @"INSERT INTO Orders (OrderDate, TotalAmount, CreatedBy) 
+                string orderQuery = @"INSERT INTO Orders (OrderDate, TotalAmount, CreatedBy, TableNo) 
                               OUTPUT INSERTED.Id
-                              VALUES (@orderDate, @totalAmount, @createdBy);";
+                              VALUES (@orderDate, @totalAmount, @createdBy, @tablenumber);";
                 SqlCommand orderCommand = new SqlCommand(orderQuery, db.connection, transaction);
                 orderCommand.Parameters.AddWithValue("@orderDate", DateTime.Now);
                 orderCommand.Parameters.AddWithValue("@totalAmount", totalAmount);
-                orderCommand.Parameters.AddWithValue("@createdBy", "User"); // Replace with actual user info if available
+                orderCommand.Parameters.AddWithValue("@createdBy", ActiveUser.username); // Replace with actual user info if available
+                orderCommand.Parameters.AddWithValue("@tablenumber", tableNumber);
 
                 int newOrderId = Convert.ToInt32(orderCommand.ExecuteScalar());
 
-                string detailQuery = @"INSERT INTO OrderDetails (OrderId, ProductId, Quantity, UnitPrice, Subtotal) 
-                               VALUES (@orderId, @productId, @quantity, @unitPrice, @subTotal);";
+                string detailQuery = @"INSERT INTO OrderDetails (OrderId, ProductId, Quantity, UnitPrice, Subtotal, TableNo) 
+                               VALUES (@orderId, @productId, @quantity, @unitPrice, @subTotal, @tablenumber);";
 
                 foreach (Control ctrl in cart.Controls)
                 {
@@ -166,6 +188,7 @@ namespace Restorant_Management
                         detailCommand.Parameters.AddWithValue("@quantity", item.Quantity);
                         detailCommand.Parameters.AddWithValue("@unitPrice", item.UnitPrice);
                         detailCommand.Parameters.AddWithValue("@subTotal", item.TotalPrice);
+                        detailCommand.Parameters.AddWithValue("@tablenumber", tableNumber);
                         detailCommand.ExecuteNonQuery();
                     }
                 }

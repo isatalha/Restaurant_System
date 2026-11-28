@@ -34,6 +34,7 @@
             lblQuantitiy = new Label();
             btnPlus = new Button();
             btnMinus = new Button();
+            completeOrder = new Button();
             ((System.ComponentModel.ISupportInitialize)picture).BeginInit();
             SuspendLayout();
             // 
@@ -95,10 +96,21 @@
             btnMinus.UseVisualStyleBackColor = true;
             btnMinus.Click += btnMinus_Click;
             // 
+            // completeOrder
+            // 
+            completeOrder.Location = new Point(322, 17);
+            completeOrder.Name = "completeOrder";
+            completeOrder.Size = new Size(94, 29);
+            completeOrder.TabIndex = 6;
+            completeOrder.Text = "Siparisi Tamamla";
+            completeOrder.UseVisualStyleBackColor = true;
+            completeOrder.Click += completeOrder_Click;
+            // 
             // userCart
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            Controls.Add(completeOrder);
             Controls.Add(btnMinus);
             Controls.Add(btnPlus);
             Controls.Add(lblQuantitiy);
@@ -106,7 +118,7 @@
             Controls.Add(lblName);
             Controls.Add(picture);
             Name = "userCart";
-            Size = new Size(336, 65);
+            Size = new Size(419, 65);
             ((System.ComponentModel.ISupportInitialize)picture).EndInit();
             ResumeLayout(false);
             PerformLayout();
@@ -120,5 +132,6 @@
         private Label lblQuantitiy;
         private Button btnPlus;
         private Button btnMinus;
+        private Button completeOrder;
     }
 }

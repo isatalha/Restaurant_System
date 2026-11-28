@@ -33,6 +33,11 @@
             cart = new FlowLayoutPanel();
             lblTotPrice = new Label();
             btnConfirmOrder = new Button();
+            label1 = new Label();
+            lblUser = new Label();
+            addUser = new Button();
+            tableNo = new NumericUpDown();
+            ((System.ComponentModel.ISupportInitialize)tableNo).BeginInit();
             SuspendLayout();
             // 
             // products
@@ -40,7 +45,7 @@
             products.AutoScroll = true;
             products.Location = new Point(24, 28);
             products.Name = "products";
-            products.Size = new Size(1056, 655);
+            products.Size = new Size(1024, 655);
             products.TabIndex = 0;
             products.Paint += products_Paint;
             // 
@@ -58,9 +63,9 @@
             // 
             cart.AutoScroll = true;
             cart.FlowDirection = FlowDirection.TopDown;
-            cart.Location = new Point(1137, 28);
+            cart.Location = new Point(1097, 28);
             cart.Name = "cart";
-            cart.Size = new Size(343, 306);
+            cart.Size = new Size(383, 306);
             cart.TabIndex = 2;
             cart.WrapContents = false;
             cart.Paint += cart_Paint;
@@ -68,15 +73,15 @@
             // lblTotPrice
             // 
             lblTotPrice.AutoSize = true;
-            lblTotPrice.Location = new Point(1398, 349);
+            lblTotPrice.Location = new Point(1444, 360);
             lblTotPrice.Name = "lblTotPrice";
-            lblTotPrice.Size = new Size(50, 20);
+            lblTotPrice.Size = new Size(36, 20);
             lblTotPrice.TabIndex = 3;
-            lblTotPrice.Text = "label1";
+            lblTotPrice.Text = "0,00";
             // 
             // btnConfirmOrder
             // 
-            btnConfirmOrder.Location = new Point(1164, 345);
+            btnConfirmOrder.Location = new Point(1173, 345);
             btnConfirmOrder.Name = "btnConfirmOrder";
             btnConfirmOrder.Size = new Size(197, 51);
             btnConfirmOrder.TabIndex = 4;
@@ -84,11 +89,52 @@
             btnConfirmOrder.UseVisualStyleBackColor = true;
             btnConfirmOrder.Click += btnConfirmOrder_Click;
             // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(1376, 360);
+            label1.Name = "label1";
+            label1.Size = new Size(50, 20);
+            label1.TabIndex = 5;
+            label1.Text = "Tutar :";
+            // 
+            // lblUser
+            // 
+            lblUser.AutoSize = true;
+            lblUser.Location = new Point(1250, 585);
+            lblUser.Name = "lblUser";
+            lblUser.Size = new Size(83, 20);
+            lblUser.TabIndex = 6;
+            lblUser.Text = "Active User";
+            // 
+            // addUser
+            // 
+            addUser.Location = new Point(1137, 458);
+            addUser.Name = "addUser";
+            addUser.Size = new Size(196, 51);
+            addUser.TabIndex = 7;
+            addUser.Text = "Kullanici Ekle";
+            addUser.UseVisualStyleBackColor = true;
+            // 
+            // tableNo
+            // 
+            tableNo.Location = new Point(1097, 358);
+            tableNo.Maximum = new decimal(new int[] { 50, 0, 0, 0 });
+            tableNo.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            tableNo.Name = "tableNo";
+            tableNo.Size = new Size(70, 27);
+            tableNo.TabIndex = 8;
+            tableNo.Value = new decimal(new int[] { 1, 0, 0, 0 });
+            // 
             // homeScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1508, 835);
+            Controls.Add(tableNo);
+            Controls.Add(addUser);
+            Controls.Add(lblUser);
+            Controls.Add(label1);
             Controls.Add(btnConfirmOrder);
             Controls.Add(lblTotPrice);
             Controls.Add(cart);
@@ -97,6 +143,7 @@
             Name = "homeScreen";
             Text = "homeScreen";
             Load += homeScreen_Load;
+            ((System.ComponentModel.ISupportInitialize)tableNo).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -109,5 +156,9 @@
         private Label lblTotPrice;
         private Button btnConfirmOrder;
         private Button button1;
+        private Label label1;
+        private Label lblUser;
+        private Button addUser;
+        private NumericUpDown tableNo;
     }
 }

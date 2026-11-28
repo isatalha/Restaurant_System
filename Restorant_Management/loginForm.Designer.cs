@@ -32,12 +32,13 @@
             password = new TextBox();
             login = new Button();
             passwordReset = new Button();
+            btnGuest = new Button();
             SuspendLayout();
             // 
             // userName
             // 
             userName.AcceptsTab = true;
-            userName.Location = new Point(262, 118);
+            userName.Location = new Point(258, 72);
             userName.Name = "userName";
             userName.PlaceholderText = "Kullanici Adi";
             userName.Size = new Size(125, 27);
@@ -46,7 +47,7 @@
             // password
             // 
             password.AcceptsTab = true;
-            password.Location = new Point(262, 161);
+            password.Location = new Point(258, 114);
             password.Name = "password";
             password.PlaceholderText = "Sifre";
             password.Size = new Size(125, 27);
@@ -55,7 +56,7 @@
             // 
             // login
             // 
-            login.Location = new Point(262, 211);
+            login.Location = new Point(258, 164);
             login.Name = "login";
             login.Size = new Size(125, 26);
             login.TabIndex = 2;
@@ -65,7 +66,7 @@
             // 
             // passwordReset
             // 
-            passwordReset.Location = new Point(262, 243);
+            passwordReset.Location = new Point(258, 196);
             passwordReset.Name = "passwordReset";
             passwordReset.Size = new Size(125, 29);
             passwordReset.TabIndex = 3;
@@ -73,11 +74,22 @@
             passwordReset.UseVisualStyleBackColor = true;
             passwordReset.Click += passwordReset_Click;
             // 
+            // btnGuest
+            // 
+            btnGuest.Location = new Point(258, 271);
+            btnGuest.Name = "btnGuest";
+            btnGuest.Size = new Size(125, 29);
+            btnGuest.TabIndex = 4;
+            btnGuest.Text = "Misafir Girisi";
+            btnGuest.UseVisualStyleBackColor = true;
+            btnGuest.Click += btnGuest_Click;
+            // 
             // loginForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnGuest);
             Controls.Add(passwordReset);
             Controls.Add(login);
             Controls.Add(password);
@@ -95,5 +107,6 @@
         private TextBox password;
         private Button login;
         private Button passwordReset;
+        private Button btnGuest;
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.Data.SqlClient;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,6 +13,7 @@ namespace Restorant_Management
 {
     public partial class userCart : UserControl
     {
+        DatabaseConnection db = new DatabaseConnection  ();
         public event EventHandler QuantityChanged;
         public string ProductId { get; set; }
         public decimal UnitPrice { get; set; }
@@ -28,6 +30,17 @@ namespace Restorant_Management
         }
 
         public decimal TotalPrice => _quantity * UnitPrice;
+
+        public void modeUser()
+        {
+            completeOrder.Visible = false;
+        }
+        public void modeKitchen()
+        {
+            btnMinus.Visible = false;
+            btnPlus.Visible = false;
+
+        }
 
         public string ProductName
         {
@@ -75,6 +88,11 @@ namespace Restorant_Management
         private void picture_Click(object sender, EventArgs e)
         {
 
+        }
+
+        private void completeOrder_Click(object sender, EventArgs e)
+        {
+            
         }
     }
 }

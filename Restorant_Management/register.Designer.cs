@@ -32,6 +32,7 @@
             password = new TextBox();
             access = new ComboBox();
             registerButton = new Button();
+            maill = new TextBox();
             SuspendLayout();
             // 
             // username
@@ -54,7 +55,7 @@
             // 
             access.FormattingEnabled = true;
             access.Items.AddRange(new object[] { "yonetici", "calisan", "musteri" });
-            access.Location = new Point(265, 143);
+            access.Location = new Point(265, 198);
             access.Name = "access";
             access.Size = new Size(151, 28);
             access.TabIndex = 2;
@@ -62,7 +63,7 @@
             // 
             // registerButton
             // 
-            registerButton.Location = new Point(285, 177);
+            registerButton.Location = new Point(286, 241);
             registerButton.Name = "registerButton";
             registerButton.Size = new Size(94, 29);
             registerButton.TabIndex = 3;
@@ -70,11 +71,20 @@
             registerButton.UseVisualStyleBackColor = true;
             registerButton.Click += registerButton_Click;
             // 
+            // maill
+            // 
+            maill.Location = new Point(265, 149);
+            maill.Name = "maill";
+            maill.PlaceholderText = "Mail";
+            maill.Size = new Size(151, 27);
+            maill.TabIndex = 4;
+            // 
             // register
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(maill);
             Controls.Add(registerButton);
             Controls.Add(access);
             Controls.Add(password);
@@ -91,5 +101,6 @@
         private TextBox password;
         private ComboBox access;
         private Button registerButton;
+        private TextBox maill;
     }
 }
