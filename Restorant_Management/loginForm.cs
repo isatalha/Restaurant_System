@@ -28,12 +28,14 @@ namespace Restorant_Management
             SqlCommand command = new SqlCommand(query, db.connection);
             command.Parameters.AddWithValue("@username", userName.Text);
             command.Parameters.AddWithValue("@password", password.Text);
+            
             db.dataReader = command.ExecuteReader();
 
             if (db.dataReader.Read())
             {
                 ActiveUser.username = db.dataReader["username"].ToString();
                 ActiveUser.role = Convert.ToInt32(db.dataReader["access"]);
+
                 MessageBox.Show("Giris Basarili");
 
                 homeScreen homeScreen = new homeScreen();
@@ -44,8 +46,9 @@ namespace Restorant_Management
             {
                 MessageBox.Show("Kullanıcı adı veya şifre hatalı!");
 
-                
+
             }
+            db.dataReader.Close();
             db.connection.Close();
 
 
@@ -95,6 +98,12 @@ namespace Restorant_Management
             homeScreen homeScreen = new homeScreen();
             homeScreen.Show();
             this.Hide();
+        }
+
+        private void register_Click(object sender, EventArgs e)
+        {
+            register registerForm = new register();
+            registerForm.Show();
         }
     }
 }

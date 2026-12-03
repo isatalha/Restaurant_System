@@ -33,6 +33,7 @@
             login = new Button();
             passwordReset = new Button();
             btnGuest = new Button();
+            register = new Button();
             SuspendLayout();
             // 
             // userName
@@ -84,11 +85,22 @@
             btnGuest.UseVisualStyleBackColor = true;
             btnGuest.Click += btnGuest_Click;
             // 
+            // register
+            // 
+            register.Location = new Point(258, 231);
+            register.Name = "register";
+            register.Size = new Size(125, 29);
+            register.TabIndex = 5;
+            register.Text = "Kayit Ol";
+            register.UseVisualStyleBackColor = true;
+            register.Click += register_Click;
+            // 
             // loginForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(register);
             Controls.Add(btnGuest);
             Controls.Add(passwordReset);
             Controls.Add(login);
@@ -108,5 +120,6 @@
         private Button login;
         private Button passwordReset;
         private Button btnGuest;
+        private Button register;
     }
 }
