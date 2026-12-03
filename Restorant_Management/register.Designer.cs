@@ -91,6 +91,7 @@
             Controls.Add(username);
             Name = "register";
             Text = "register";
+            Load += register_Load;
             ResumeLayout(false);
             PerformLayout();
         }

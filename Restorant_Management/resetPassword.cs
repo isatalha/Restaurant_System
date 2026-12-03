@@ -63,10 +63,11 @@ namespace Restorant_Management
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | SecurityProtocolType.Tls13;
                 SmtpClient smtp = new SmtpClient("smtp.gmail.com", 587);
                 smtp.EnableSsl = true;
-                smtp.Credentials = new System.Net.NetworkCredential("youremail", "16digit password");
+                @private user = new @private();
+                smtp.Credentials = new System.Net.NetworkCredential(user.email, user.password);
 
                 MailMessage mail = new MailMessage();
-                mail.From = new MailAddress("youremail", "Restoran Yonetim Sistemi");
+                mail.From = new MailAddress(user.email, "Restoran Yonetim Sistemi");
                 mail.To.Add(userEmail);
                 mail.Subject = "Şifre Sıfırlama Kodu";
                 mail.Body = $"Şifre sıfırlama kodunuz: {generatedCode}";

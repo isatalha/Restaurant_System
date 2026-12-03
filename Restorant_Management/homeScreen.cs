@@ -14,7 +14,31 @@ namespace Restorant_Management
     public partial class homeScreen : Form
     {
         DatabaseConnection db = new DatabaseConnection();
-        
+
+
+        private void homeScreen_Load(object sender, EventArgs e)
+        {
+            getItems();
+            lblUser.Text = ActiveUser.username;
+
+            if (ActiveUser.role == 1) // yonetici rolu
+            {
+                addProduct.Visible = true;
+
+            }
+            else if (ActiveUser.role == 2) // calisan rolu
+            {
+                addProduct.Visible = false;
+                adminPanel.Visible = false;
+            }
+            else if (ActiveUser.role == 3) // genel rol
+            {
+                addProduct.Visible = false;
+                adminPanel.Visible = false;
+            }
+        }
+
+
 
 
         private void item_OnSelect(object sender, EventArgs e)
@@ -69,27 +93,9 @@ namespace Restorant_Management
             InitializeComponent();
         }
 
-        private void homeScreen_Load(object sender, EventArgs e)
-        {
-            getItems();
-            lblUser.Text = ActiveUser.username;
-            
-            if (ActiveUser.role == 3) // yonetici rolu
-            {
-                
-            }
-            else if (ActiveUser.role == 2) // calisan rolu
-            {
-                addProduct.Visible = false;
-                addUser.Visible = false;
-            }
-            else if (ActiveUser.role == 1) // genel rol
-            {
-                addProduct.Visible = false;
-                addUser.Visible = false;
-            }
 
-        }
+
+
 
         private void getItems()
         {
@@ -104,7 +110,7 @@ namespace Restorant_Management
             {
                 ProductCard item = new ProductCard();
 
-                
+
 
                 item.ProductName = db.dataReader["Name"].ToString();
                 item.ProductPrice = db.dataReader["Price"].ToString() + " ₺";
@@ -112,7 +118,7 @@ namespace Restorant_Management
                 item.ProductId = db.dataReader["Code"].ToString();
                 item.imagePath = db.dataReader["ImagePath"].ToString();
 
-                if(!string.IsNullOrEmpty(item.imagePath))
+                if (!string.IsNullOrEmpty(item.imagePath))
                 {
                     string fullImagePath = Path.Combine(Application.StartupPath, item.imagePath);
                     if (File.Exists(fullImagePath))
@@ -220,8 +226,15 @@ namespace Restorant_Management
 
         private void button1_Click(object sender, EventArgs e)
         {
-            
-            
+
+
+        }
+
+        private void adminPanel_Click(object sender, EventArgs e)
+        {
+            adminPanel adminPanelForm = new adminPanel();
+            adminPanelForm.ShowDialog();
+            this.Hide();
         }
     }
 }

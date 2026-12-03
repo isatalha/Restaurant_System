@@ -35,7 +35,7 @@
             btnConfirmOrder = new Button();
             label1 = new Label();
             lblUser = new Label();
-            addUser = new Button();
+            adminPanel = new Button();
             tableNo = new NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)tableNo).BeginInit();
             SuspendLayout();
@@ -43,7 +43,7 @@
             // products
             // 
             products.AutoScroll = true;
-            products.Location = new Point(24, 28);
+            products.Location = new Point(12, 57);
             products.Name = "products";
             products.Size = new Size(1024, 655);
             products.TabIndex = 0;
@@ -51,7 +51,7 @@
             // 
             // addProduct
             // 
-            addProduct.Location = new Point(931, 689);
+            addProduct.Location = new Point(1206, 629);
             addProduct.Name = "addProduct";
             addProduct.Size = new Size(149, 52);
             addProduct.TabIndex = 1;
@@ -107,14 +107,15 @@
             lblUser.TabIndex = 6;
             lblUser.Text = "Active User";
             // 
-            // addUser
+            // adminPanel
             // 
-            addUser.Location = new Point(1137, 458);
-            addUser.Name = "addUser";
-            addUser.Size = new Size(196, 51);
-            addUser.TabIndex = 7;
-            addUser.Text = "Kullanici Ekle";
-            addUser.UseVisualStyleBackColor = true;
+            adminPanel.Location = new Point(1186, 696);
+            adminPanel.Name = "adminPanel";
+            adminPanel.Size = new Size(196, 51);
+            adminPanel.TabIndex = 7;
+            adminPanel.Text = "Kullanici Ekle";
+            adminPanel.UseVisualStyleBackColor = true;
+            adminPanel.Click += adminPanel_Click;
             // 
             // tableNo
             // 
@@ -132,7 +133,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1508, 835);
             Controls.Add(tableNo);
-            Controls.Add(addUser);
+            Controls.Add(adminPanel);
             Controls.Add(lblUser);
             Controls.Add(label1);
             Controls.Add(btnConfirmOrder);
@@ -158,7 +159,7 @@
         private Button button1;
         private Label label1;
         private Label lblUser;
-        private Button addUser;
+        private Button adminPanel;
         private NumericUpDown tableNo;
     }
 }

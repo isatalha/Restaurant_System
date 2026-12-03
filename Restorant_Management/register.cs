@@ -18,11 +18,22 @@ namespace Restorant_Management
 
         DatabaseConnection db = new DatabaseConnection();
         private string generatedCode = " ";
-        
+
 
         public register()
         {
             InitializeComponent();
+        }
+        private void register_Load(object sender, EventArgs e)
+        {
+            access.Visible = false;
+
+            if (ActiveUser.role == 1) // yonetici rolu
+            {
+                access.Visible = true;
+            }
+
+
         }
 
         private void registerButton_Click(object sender, EventArgs e)
@@ -54,10 +65,11 @@ namespace Restorant_Management
                 smtp.EnableSsl = true;
                 smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
                 smtp.UseDefaultCredentials = false;
-                smtp.Credentials = new System.Net.NetworkCredential("usermail", "16digitpassword");
+                @private user = new @private();
+                smtp.Credentials = new System.Net.NetworkCredential(user.email, user.password);
 
                 MailMessage mailMessage = new MailMessage();
-                mailMessage.From = new MailAddress("usermail", "Restoran Yonetim Sistemi");
+                mailMessage.From = new MailAddress(user.email, "Restoran Yonetim Sistemi");
                 mailMessage.To.Add(registerMail);
                 mailMessage.Subject = "Eposta Dogrulama Kodu";
                 mailMessage.Body = $"Eposta Dogrulama Kodunuz: {generatedCode}";
@@ -91,8 +103,8 @@ namespace Restorant_Management
 
                         if (access.SelectedItem == null)
                         {
-                            MessageBox.Show("Lütfen bir yetki seçiniz.");
-                            return;
+                            accessLevel = 1;
+
                         }
                         else if (access.SelectedItem.ToString() == "yonetici")
                         {
@@ -108,6 +120,7 @@ namespace Restorant_Management
                         }
                         else
                         {
+
                             MessageBox.Show("Lütfen geçerli bir yetki seçiniz.");
                             return;
                         }
@@ -119,14 +132,16 @@ namespace Restorant_Management
                         this.Close();
                     }
                     finally { db.connection.Close(); }
-                    
+
 
                 }
                 else
-                { MessageBox.Show("Dogrulama Tamamnalanamdi[i icin kayit iptal edildi"); }
-                
+                { MessageBox.Show("Dogrulama Tamamnalanamdigi icin kayit iptal edildi"); }
+
             }
         }
+
+        
     }
 }
 
