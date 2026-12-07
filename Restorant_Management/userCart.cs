@@ -33,7 +33,7 @@ namespace Restorant_Management
 
         public void modeUser()
         {
-            completeOrder.Visible = false;
+            
         }
         public void modeKitchen()
         {
@@ -50,8 +50,8 @@ namespace Restorant_Management
 
         public Image pictureBox
         {
-            get { return picture.Image; }
-            set { picture.Image = value; }
+            get { return pictureShow.Image; }
+            set { pictureShow.Image = value; }
         }
         public userCart()
         {

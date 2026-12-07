@@ -37,6 +37,10 @@
             lblUser = new Label();
             adminPanel = new Button();
             tableNo = new NumericUpDown();
+            getAll = new Button();
+            getFoods = new Button();
+            getDeserts = new Button();
+            getBvg = new Button();
             ((System.ComponentModel.ISupportInitialize)tableNo).BeginInit();
             SuspendLayout();
             // 
@@ -127,11 +131,55 @@
             tableNo.TabIndex = 8;
             tableNo.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
+            // getAll
+            // 
+            getAll.Location = new Point(22, 22);
+            getAll.Name = "getAll";
+            getAll.Size = new Size(94, 29);
+            getAll.TabIndex = 9;
+            getAll.Text = "Hepsi";
+            getAll.UseVisualStyleBackColor = true;
+            getAll.Click += getAll_Click;
+            // 
+            // getFoods
+            // 
+            getFoods.Location = new Point(134, 22);
+            getFoods.Name = "getFoods";
+            getFoods.Size = new Size(94, 29);
+            getFoods.TabIndex = 10;
+            getFoods.Text = "Yemekler";
+            getFoods.UseVisualStyleBackColor = true;
+            getFoods.Click += getFoods_Click_1;
+            // 
+            // getDeserts
+            // 
+            getDeserts.Location = new Point(256, 22);
+            getDeserts.Name = "getDeserts";
+            getDeserts.Size = new Size(94, 29);
+            getDeserts.TabIndex = 11;
+            getDeserts.Text = "Tatlılar";
+            getDeserts.UseVisualStyleBackColor = true;
+            getDeserts.Click += getDeserts_Click;
+            // 
+            // getBvg
+            // 
+            getBvg.Location = new Point(378, 22);
+            getBvg.Name = "getBvg";
+            getBvg.Size = new Size(94, 29);
+            getBvg.TabIndex = 12;
+            getBvg.Text = "İçecekler";
+            getBvg.UseVisualStyleBackColor = true;
+            getBvg.Click += getBvg_Click;
+            // 
             // homeScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1508, 835);
+            Controls.Add(getBvg);
+            Controls.Add(getDeserts);
+            Controls.Add(getFoods);
+            Controls.Add(getAll);
             Controls.Add(tableNo);
             Controls.Add(adminPanel);
             Controls.Add(lblUser);
@@ -161,5 +209,9 @@
         private Label lblUser;
         private Button adminPanel;
         private NumericUpDown tableNo;
+        private Button getAll;
+        private Button getFoods;
+        private Button getDeserts;
+        private Button getBvg;
     }
 }

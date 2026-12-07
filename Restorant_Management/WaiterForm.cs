@@ -16,5 +16,10 @@ namespace Restorant_Management
         {
             InitializeComponent();
         }
+
+        private void WaiterForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

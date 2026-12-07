@@ -28,12 +28,30 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "WaiterForm";
+            flwActiveOrders = new FlowLayoutPanel();
+            SuspendLayout();
+            // 
+            // flwActiveOrders
+            // 
+            flwActiveOrders.Location = new Point(12, 27);
+            flwActiveOrders.Name = "flwActiveOrders";
+            flwActiveOrders.Size = new Size(712, 817);
+            flwActiveOrders.TabIndex = 0;
+            // 
+            // WaiterForm
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1393, 878);
+            Controls.Add(flwActiveOrders);
+            Name = "WaiterForm";
+            Text = "WaiterForm";
+            Load += WaiterForm_Load;
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private FlowLayoutPanel flwActiveOrders;
     }
 }

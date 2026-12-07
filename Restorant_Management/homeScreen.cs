@@ -14,6 +14,7 @@ namespace Restorant_Management
     public partial class homeScreen : Form
     {
         DatabaseConnection db = new DatabaseConnection();
+        int category = 0;
 
 
         private void homeScreen_Load(object sender, EventArgs e)
@@ -38,7 +39,32 @@ namespace Restorant_Management
             }
         }
 
+        private void getAll_Click(object sender, EventArgs e)
+        {
 
+            getItems();
+        }
+
+        private void getFoods_Click_1(object sender, EventArgs e)
+        {
+            category = 1;
+
+            getCategory(category);
+        }
+
+        private void getDeserts_Click(object sender, EventArgs e)
+        {
+            category = 2;
+
+            getCategory(category);
+        }
+
+        private void getBvg_Click(object sender, EventArgs e)
+        {
+            category = 3;
+
+            getCategory(category);
+        }
 
 
         private void item_OnSelect(object sender, EventArgs e)
@@ -64,6 +90,7 @@ namespace Restorant_Management
             yeniSepetKarti.Quantity = 1;
             yeniSepetKarti.Width = cart.ClientSize.Width - 25;
             yeniSepetKarti.Margin = new Padding(3);
+            yeniSepetKarti.pictureBox = secilenUrun.pictureShow;
 
             // Kart içindeki + ve - butonlarına basıldığında toplam tutarı güncelle
             yeniSepetKarti.QuantityChanged += (s, args) => GenelToplamiHesapla();
@@ -99,11 +126,56 @@ namespace Restorant_Management
 
         private void getItems()
         {
+
+
             products.Controls.Clear();
 
             db.connection.Open();
             string query = "SELECT Code, Name, Price, ImagePath  FROM products";
             db.command = new Microsoft.Data.SqlClient.SqlCommand(query, db.connection);
+            db.dataReader = db.command.ExecuteReader();
+
+            while (db.dataReader.Read())
+            {
+                ProductCard item = new ProductCard();
+
+
+
+                item.ProductName = db.dataReader["Name"].ToString();
+                item.ProductPrice = db.dataReader["Price"].ToString() + " ₺";
+                item.PriceValue = Convert.ToDecimal(db.dataReader["Price"]);
+                item.ProductId = db.dataReader["Code"].ToString();
+                item.imagePath = db.dataReader["ImagePath"].ToString();
+
+                if (!string.IsNullOrEmpty(item.imagePath))
+                {
+                    string fullImagePath = Path.Combine(Application.StartupPath, item.imagePath);
+                    if (File.Exists(fullImagePath))
+                    {
+                        item.pictureShow = System.Drawing.Image.FromFile(fullImagePath);
+                    }
+                }
+
+                item.OnSelect += item_OnSelect;
+
+                item.Margin = new Padding(10);
+                products.Controls.Add(item);
+            }
+
+            db.dataReader.Close();
+            db.connection.Close();
+        }
+
+        private void getCategory(int category)
+        {
+
+
+            products.Controls.Clear();
+
+            db.connection.Open();
+            string query = "SELECT Code, Name, Price, ImagePath  FROM products WHERE @category = Type";
+            db.command = new Microsoft.Data.SqlClient.SqlCommand(query, db.connection);
+            db.command.Parameters.AddWithValue("@category", category);
             db.dataReader = db.command.ExecuteReader();
 
             while (db.dataReader.Read())
@@ -236,5 +308,7 @@ namespace Restorant_Management
             adminPanelForm.ShowDialog();
             this.Hide();
         }
+
+        
     }
 }

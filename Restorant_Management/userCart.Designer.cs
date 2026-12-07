@@ -28,25 +28,24 @@
         /// </summary>
         private void InitializeComponent()
         {
-            picture = new PictureBox();
+            pictureShow = new PictureBox();
             lblName = new Label();
             lblPrice = new Label();
             lblQuantitiy = new Label();
             btnPlus = new Button();
             btnMinus = new Button();
-            completeOrder = new Button();
-            ((System.ComponentModel.ISupportInitialize)picture).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureShow).BeginInit();
             SuspendLayout();
             // 
-            // picture
+            // pictureShow
             // 
-            picture.Location = new Point(10, 9);
-            picture.Name = "picture";
-            picture.Size = new Size(46, 46);
-            picture.SizeMode = PictureBoxSizeMode.StretchImage;
-            picture.TabIndex = 0;
-            picture.TabStop = false;
-            picture.Click += picture_Click;
+            pictureShow.Location = new Point(10, 9);
+            pictureShow.Name = "pictureShow";
+            pictureShow.Size = new Size(46, 46);
+            pictureShow.SizeMode = PictureBoxSizeMode.StretchImage;
+            pictureShow.TabIndex = 0;
+            pictureShow.TabStop = false;
+            pictureShow.Click += picture_Click;
             // 
             // lblName
             // 
@@ -96,42 +95,30 @@
             btnMinus.UseVisualStyleBackColor = true;
             btnMinus.Click += btnMinus_Click;
             // 
-            // completeOrder
-            // 
-            completeOrder.Location = new Point(322, 17);
-            completeOrder.Name = "completeOrder";
-            completeOrder.Size = new Size(94, 29);
-            completeOrder.TabIndex = 6;
-            completeOrder.Text = "Siparisi Tamamla";
-            completeOrder.UseVisualStyleBackColor = true;
-            completeOrder.Click += completeOrder_Click;
-            // 
             // userCart
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(completeOrder);
             Controls.Add(btnMinus);
             Controls.Add(btnPlus);
             Controls.Add(lblQuantitiy);
             Controls.Add(lblPrice);
             Controls.Add(lblName);
-            Controls.Add(picture);
+            Controls.Add(pictureShow);
             Name = "userCart";
-            Size = new Size(419, 65);
-            ((System.ComponentModel.ISupportInitialize)picture).EndInit();
+            Size = new Size(326, 65);
+            ((System.ComponentModel.ISupportInitialize)pictureShow).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
 
         #endregion
 
-        private PictureBox picture;
+        private PictureBox pictureShow;
         private Label lblName;
         private Label lblPrice;
         private Label lblQuantitiy;
         private Button btnPlus;
         private Button btnMinus;
-        private Button completeOrder;
     }
 }
