@@ -83,14 +83,16 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(920, 620);
             Controls.Add(maill);
             Controls.Add(registerButton);
             Controls.Add(access);
             Controls.Add(password);
             Controls.Add(username);
             Name = "register";
-            Text = "register";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // KAYIT";
             Load += register_Load;
             ResumeLayout(false);
             PerformLayout();

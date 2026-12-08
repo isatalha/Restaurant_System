@@ -175,7 +175,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1508, 835);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(1460, 860);
             Controls.Add(getBvg);
             Controls.Add(getDeserts);
             Controls.Add(getFoods);
@@ -190,7 +191,8 @@
             Controls.Add(addProduct);
             Controls.Add(products);
             Name = "homeScreen";
-            Text = "homeScreen";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // POS TERMINALI";
             Load += homeScreen_Load;
             ((System.ComponentModel.ISupportInitialize)tableNo).EndInit();
             ResumeLayout(false);

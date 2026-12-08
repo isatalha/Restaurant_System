@@ -42,10 +42,12 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1384, 700);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(1280, 760);
             Controls.Add(flowKitchen);
             Name = "KitchenForm";
-            Text = "KitchenForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // MUTFAK EKRANI";
             Load += KitchenForm_Load;
             ResumeLayout(false);
         }

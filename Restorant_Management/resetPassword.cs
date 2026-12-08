@@ -21,6 +21,7 @@ namespace Restorant_Management
         public resetPassword()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void resetPassword_Load(object sender, EventArgs e)

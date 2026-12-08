@@ -42,10 +42,12 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1393, 878);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(1280, 760);
             Controls.Add(flwActiveOrders);
             Name = "WaiterForm";
-            Text = "WaiterForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // GARSON TERMINALI";
             Load += WaiterForm_Load;
             ResumeLayout(false);
         }

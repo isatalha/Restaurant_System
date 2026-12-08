@@ -23,6 +23,7 @@ namespace Restorant_Management
         public register()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
         private void register_Load(object sender, EventArgs e)
         {

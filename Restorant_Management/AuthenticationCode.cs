@@ -19,7 +19,7 @@ namespace Restorant_Management
         {
             InitializeComponent();
             _expectedCode = expectedCode;
-            
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void AuthenticationCode_Load(object sender, EventArgs e)

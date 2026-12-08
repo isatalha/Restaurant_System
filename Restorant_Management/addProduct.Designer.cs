@@ -87,7 +87,7 @@
             addPicture.Name = "addPicture";
             addPicture.Size = new Size(94, 29);
             addPicture.TabIndex = 6;
-            addPicture.Text = "button1";
+            addPicture.Text = "GORSEL SEC";
             addPicture.UseVisualStyleBackColor = true;
             addPicture.Click += addPicture_Click;
             // 
@@ -95,7 +95,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(920, 620);
             Controls.Add(addPicture);
             Controls.Add(addProd);
             Controls.Add(textBox1);
@@ -103,7 +104,8 @@
             Controls.Add(foodPrice);
             Controls.Add(foodName);
             Name = "addProduct";
-            Text = "addProduct";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // URUN EKLE";
             Load += addProduct_Load;
             ResumeLayout(false);
             PerformLayout();

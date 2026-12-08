@@ -99,7 +99,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(920, 620);
             Controls.Add(register);
             Controls.Add(btnGuest);
             Controls.Add(passwordReset);
@@ -107,7 +108,8 @@
             Controls.Add(password);
             Controls.Add(userName);
             Name = "loginForm";
-            Text = "Form1";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // GIRIS";
             Load += loginForm_Load;
             ResumeLayout(false);
             PerformLayout();

@@ -11,6 +11,7 @@ namespace Restorant_Management
         public loginForm()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void loginForm_Load(object sender, EventArgs e)

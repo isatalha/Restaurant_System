@@ -118,6 +118,7 @@ namespace Restorant_Management
         public homeScreen()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
 

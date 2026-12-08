@@ -69,7 +69,7 @@
             addUser.Name = "addUser";
             addUser.Size = new Size(248, 64);
             addUser.TabIndex = 3;
-            addUser.Text = "button1";
+            addUser.Text = "KULLANICI EKLE";
             addUser.UseVisualStyleBackColor = true;
             addUser.Click += addUser_Click;
             // 
@@ -77,13 +77,15 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1326, 716);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(1280, 760);
             Controls.Add(addUser);
             Controls.Add(totalRevenueLabel);
             Controls.Add(refreshData);
             Controls.Add(salesDetails);
             Name = "adminPanel";
-            Text = "adminPanel";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // YONETIM PANELI";
             Load += adminPanel_Load;
             ((System.ComponentModel.ISupportInitialize)salesDetails).EndInit();
             ResumeLayout(false);

@@ -15,6 +15,7 @@ namespace Restorant_Management
         public WaiterForm()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void WaiterForm_Load(object sender, EventArgs e)

@@ -19,6 +19,7 @@ namespace Restorant_Management
         public ProductCard()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
         public string ProductName
         {

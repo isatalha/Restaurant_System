@@ -46,7 +46,7 @@
             button1.Name = "button1";
             button1.Size = new Size(94, 29);
             button1.TabIndex = 1;
-            button1.Text = "button1";
+            button1.Text = "DOGRULA";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
@@ -54,10 +54,13 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(560, 360);
             Controls.Add(button1);
             Controls.Add(authKey);
             Name = "AuthenticationCode";
-            Size = new Size(240, 235);
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // DOGRULAMA";
             Load += AuthenticationCode_Load;
             ResumeLayout(false);
             PerformLayout();

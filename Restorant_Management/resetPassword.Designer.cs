@@ -103,7 +103,8 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            BackColor = Color.FromArgb(17, 17, 17);
+            ClientSize = new Size(920, 660);
             Controls.Add(txtNewPsw2);
             Controls.Add(btnChangePsw);
             Controls.Add(txtNewPsw);
@@ -112,7 +113,8 @@
             Controls.Add(btnResetPsw);
             Controls.Add(rstEmail);
             Name = "resetPassword";
-            Text = "resetPassword";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "RESTORAN SISTEMI // SIFRE SIFIRLAMA";
             Load += resetPassword_Load;
             ResumeLayout(false);
             PerformLayout();

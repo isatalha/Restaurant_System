@@ -56,6 +56,7 @@ namespace Restorant_Management
         public userCart()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
 

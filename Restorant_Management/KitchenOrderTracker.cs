@@ -20,6 +20,7 @@ namespace Restorant_Management
         public KitchenOrderTracker(int orderId, string urunler)
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
             orderId = orderId;
             orderNumber.Text = "Sipariş Numarası: " + orderId.ToString();
             orderDetails.Text = urunler;

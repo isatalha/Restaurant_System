@@ -17,6 +17,7 @@ namespace Restorant_Management
         public addProduct()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void foodPrice_TextChanged(object sender, EventArgs e)

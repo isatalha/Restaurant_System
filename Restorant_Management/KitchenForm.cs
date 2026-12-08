@@ -13,6 +13,7 @@ namespace Restorant_Management
         public KitchenForm()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void GetOrders(int orderId)

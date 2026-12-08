@@ -18,6 +18,7 @@ namespace Restorant_Management
         public adminPanel()
         {
             InitializeComponent();
+            IndustrialBrutalistTheme.Apply(this);
         }
 
 
