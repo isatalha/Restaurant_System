@@ -35,8 +35,6 @@ namespace Restorant_Management
                 ActiveUser.username = db.dataReader["username"].ToString();
                 ActiveUser.role = Convert.ToInt32(db.dataReader["access"]);
 
-                MessageBox.Show("Giris Basarili");
-
                 homeScreen homeScreen = new homeScreen();
                 homeScreen.Show();
 

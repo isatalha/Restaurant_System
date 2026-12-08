@@ -42,6 +42,10 @@ namespace Restorant_Management
         private sealed class ThemeAttachment
         {
             public bool Initialized;
+            public int HeaderHeight;
+            public Rectangle BaseUnionBounds;
+            public Dictionary<Control, Rectangle>? BaseBounds;
+            public bool IsUpdatingLayout;
         }
 
         private static readonly ConditionalWeakTable<Control, ThemeAttachment> _attached =
@@ -438,6 +442,10 @@ namespace Restorant_Management
             ThemeAttachment state = _attached.GetOrCreateValue(root);
             if (state.Initialized)
             {
+                if (root is Form existingForm)
+                {
+                    ApplyResponsiveLayout(existingForm, state);
+                }
                 root.Invalidate();
                 return;
             }
@@ -445,8 +453,20 @@ namespace Restorant_Management
 
             if (root is Form form)
             {
-                form.Resize += (_, __) => form.Invalidate();
-                form.Paint += (s, e) => PaintFormSurface(form, e.Graphics);
+                CaptureBaseLayout(form, state);
+                ApplyResponsiveLayout(form, state);
+
+                form.Resize += (_, __) =>
+                {
+                    ApplyResponsiveLayout(form, state);
+                    form.Invalidate();
+                };
+                form.SizeChanged += (_, __) =>
+                {
+                    ApplyResponsiveLayout(form, state);
+                    form.Invalidate();
+                };
+                form.Paint += (s, e) => PaintFormSurface(form, e.Graphics, state.HeaderHeight);
             }
             else if (root is UserControl uc)
             {
@@ -457,20 +477,228 @@ namespace Restorant_Management
             root.Invalidate();
         }
 
-        private static void PaintFormSurface(Form form, Graphics g)
+        private static void CaptureBaseLayout(Form form, ThemeAttachment state)
+        {
+            var baseBounds = new Dictionary<Control, Rectangle>(form.Controls.Count);
+            int minX = int.MaxValue;
+            int minY = int.MaxValue;
+            int maxX = int.MinValue;
+            int maxY = int.MinValue;
+
+            foreach (Control ctrl in form.Controls)
+            {
+                Rectangle r = ctrl.Bounds;
+                baseBounds[ctrl] = r;
+                if (r.Left < minX) minX = r.Left;
+                if (r.Top < minY) minY = r.Top;
+                if (r.Right > maxX) maxX = r.Right;
+                if (r.Bottom > maxY) maxY = r.Bottom;
+            }
+
+            state.BaseBounds = baseBounds;
+            state.BaseUnionBounds = baseBounds.Count > 0
+                ? Rectangle.FromLTRB(minX, minY, maxX, maxY)
+                : Rectangle.Empty;
+            state.HeaderHeight = baseBounds.Count == 0
+                ? 48
+                : Math.Min(48, Math.Max(34, state.BaseUnionBounds.Top - 10));
+        }
+
+        private static void ApplyResponsiveLayout(Form form, ThemeAttachment state)
+        {
+            if (state.IsUpdatingLayout || state.BaseBounds == null || state.BaseBounds.Count == 0)
+            {
+                return;
+            }
+
+            if (form.WindowState == FormWindowState.Minimized ||
+                form.ClientSize.Width <= 0 ||
+                form.ClientSize.Height <= 0)
+            {
+                return;
+            }
+
+            state.IsUpdatingLayout = true;
+            form.SuspendLayout();
+            try
+            {
+                if (IsSingleCardForm(form))
+                {
+                    CenterControlsInViewport(form, state);
+                }
+                else if (form is homeScreen hs)
+                {
+                    LayoutHomeScreen(hs, state);
+                }
+                else if (form is adminPanel ap)
+                {
+                    LayoutAdminPanel(ap, state);
+                }
+                else if (form is KitchenForm || form is WaiterForm)
+                {
+                    LayoutSingleFlowForm(form, state);
+                }
+            }
+            finally
+            {
+                form.ResumeLayout(true);
+                state.IsUpdatingLayout = false;
+            }
+        }
+
+        private static bool IsSingleCardForm(Form form)
+        {
+            return form is loginForm ||
+                   form is register ||
+                   form is resetPassword ||
+                   form is addProduct ||
+                   form is AuthenticationCode;
+        }
+
+        private static void CenterControlsInViewport(Form form, ThemeAttachment state)
+        {
+            Rectangle union = state.BaseUnionBounds;
+            int headerH = state.HeaderHeight;
+            int availW = form.ClientSize.Width;
+            int availH = Math.Max(union.Height + 24, form.ClientSize.Height - headerH);
+
+            int targetLeft = Math.Max(16, (availW - union.Width) / 2);
+            int targetTop = Math.Max(headerH + 16, headerH + (availH - union.Height) / 2);
+
+            int dx = targetLeft - union.Left;
+            int dy = targetTop - union.Top;
+
+            foreach (var kvp in state.BaseBounds!)
+            {
+                Control ctrl = kvp.Key;
+                Rectangle b = kvp.Value;
+                ctrl.Location = new Point(b.Left + dx, b.Top + dy);
+            }
+        }
+
+        private static void LayoutHomeScreen(homeScreen form, ThemeAttachment state)
+        {
+            Control? products = form.Controls["products"];
+            Control? cart = form.Controls["cart"];
+            Control? adminBtn = form.Controls["adminPanel"];
+            if (products == null || cart == null || adminBtn == null)
+            {
+                return;
+            }
+
+            Rectangle prodBase = state.BaseBounds![products];
+            Rectangle cartBase = state.BaseBounds[cart];
+            Rectangle adminBase = state.BaseBounds[adminBtn];
+
+            int pad = prodBase.Left;
+            int gap = Math.Max(16, cartBase.Left - prodBase.Right);
+            int sidebarW = cartBase.Width;
+            int w = form.ClientSize.Width;
+            int h = form.ClientSize.Height;
+
+            int sidebarLeft = Math.Max(pad + 320 + gap, w - pad - sidebarW);
+            int prodW = Math.Max(320, sidebarLeft - gap - pad);
+            int prodH = Math.Max(250, h - prodBase.Top - pad);
+
+            products.Location = prodBase.Location;
+            products.Size = new Size(prodW, prodH);
+
+            int bottomBlockHeight = adminBase.Bottom - cartBase.Bottom;
+            int newCartH = Math.Max(140, h - cartBase.Top - pad - bottomBlockHeight);
+
+            cart.Location = new Point(sidebarLeft, cartBase.Top);
+            cart.Size = new Size(sidebarW, newCartH);
+
+            int dxSidebar = sidebarLeft - cartBase.Left;
+            int dySidebar = newCartH - cartBase.Height;
+
+            foreach (var kvp in state.BaseBounds)
+            {
+                Control ctrl = kvp.Key;
+                if (ctrl == products || ctrl == cart)
+                {
+                    continue;
+                }
+
+                Rectangle b = kvp.Value;
+                if (b.Left >= cartBase.Left - 4)
+                {
+                    ctrl.Location = new Point(b.Left + dxSidebar, b.Top + dySidebar);
+                }
+            }
+
+            foreach (Control item in cart.Controls)
+            {
+                if (item is userCart)
+                {
+                    item.Width = Math.Max(260, cart.ClientSize.Width - 25);
+                }
+            }
+        }
+
+        private static void LayoutAdminPanel(adminPanel form, ThemeAttachment state)
+        {
+            Control? grid = form.Controls["salesDetails"];
+            Control? revLabel = form.Controls["totalRevenueLabel"];
+            Control? refreshBtn = form.Controls["refreshData"];
+            Control? addUserBtn = form.Controls["addUser"];
+            if (grid == null || revLabel == null || refreshBtn == null || addUserBtn == null)
+            {
+                return;
+            }
+
+            Rectangle gridBase = state.BaseBounds![grid];
+            Rectangle revBase = state.BaseBounds[revLabel];
+            Rectangle refreshBase = state.BaseBounds[refreshBtn];
+            Rectangle addUserBase = state.BaseBounds[addUserBtn];
+
+            int pad = gridBase.Left;
+            int gap = Math.Max(16, revBase.Left - gridBase.Right);
+            int sidebarW = revBase.Width;
+            int w = form.ClientSize.Width;
+            int h = form.ClientSize.Height;
+
+            int sidebarLeft = Math.Max(pad + 420 + gap, w - pad - sidebarW);
+            int gridW = Math.Max(420, sidebarLeft - gap - pad);
+            int gridH = Math.Max(260, h - gridBase.Top - pad);
+
+            grid.Location = gridBase.Location;
+            grid.Size = new Size(gridW, gridH);
+
+            int sidebarUnionH = addUserBase.Bottom - revBase.Top;
+            int targetSidebarTop = gridBase.Top + Math.Max(0, (gridH - sidebarUnionH) / 2);
+            int dxSidebar = sidebarLeft - revBase.Left;
+            int dySidebar = targetSidebarTop - revBase.Top;
+
+            revLabel.Location = new Point(revBase.Left + dxSidebar, revBase.Top + dySidebar);
+            refreshBtn.Location = new Point(refreshBase.Left + dxSidebar, refreshBase.Top + dySidebar);
+            addUserBtn.Location = new Point(addUserBase.Left + dxSidebar, addUserBase.Top + dySidebar);
+        }
+
+        private static void LayoutSingleFlowForm(Form form, ThemeAttachment state)
+        {
+            foreach (var kvp in state.BaseBounds!)
+            {
+                if (kvp.Key is FlowLayoutPanel flp)
+                {
+                    Rectangle b = kvp.Value;
+                    int pad = b.Left;
+                    flp.Location = b.Location;
+                    flp.Size = new Size(
+                        Math.Max(300, form.ClientSize.Width - 2 * pad),
+                        Math.Max(240, form.ClientSize.Height - b.Top - pad));
+                }
+            }
+        }
+
+        private static void PaintFormSurface(Form form, Graphics g, int headerHeight)
         {
             g.SmoothingMode = SmoothingMode.None;
 
-            // En üstteki kontrolün Y konumunu bularak başlık şeridinin hiçbir kontrolle çakışmamasını sağla
-            int minControlTop = int.MaxValue;
-            foreach (Control ctrl in form.Controls)
+            if (headerHeight <= 0)
             {
-                if (ctrl.Top < minControlTop)
-                {
-                    minControlTop = ctrl.Top;
-                }
+                headerHeight = 48;
             }
-            int headerHeight = minControlTop == int.MaxValue ? 48 : Math.Min(48, Math.Max(34, minControlTop - 10));
 
             // 1. Üst Endüstriyel Başlık Şeridi
             using (var headerBrush = new SolidBrush(SurfaceStone))
