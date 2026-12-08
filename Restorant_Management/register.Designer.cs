@@ -37,54 +37,69 @@ namespace Restorant_Management
             // 
             // username
             // 
-            username.Location = new Point(265, 77);
+            username.BackColor = Color.White;
+            username.BorderStyle = BorderStyle.FixedSingle;
+            username.ForeColor = Color.FromArgb(20, 20, 20);
+            username.Location = new Point(250, 92);
             username.Name = "username";
             username.PlaceholderText = "Kullanici Adi";
-            username.Size = new Size(151, 27);
+            username.Size = new Size(300, 27);
             username.TabIndex = 0;
             // 
             // password
             // 
-            password.Location = new Point(265, 110);
+            password.BackColor = Color.White;
+            password.BorderStyle = BorderStyle.FixedSingle;
+            password.ForeColor = Color.FromArgb(20, 20, 20);
+            password.Location = new Point(250, 134);
             password.Name = "password";
             password.PlaceholderText = "Sifre";
-            password.Size = new Size(151, 27);
+            password.Size = new Size(300, 27);
             password.TabIndex = 1;
             // 
             // access
             // 
+            access.BackColor = Color.White;
+            access.FlatStyle = FlatStyle.Flat;
+            access.ForeColor = Color.FromArgb(20, 20, 20);
             access.FormattingEnabled = true;
             access.Items.AddRange(new object[] { "yonetici", "calisan", "musteri" });
-            access.Location = new Point(265, 198);
+            access.Location = new Point(250, 218);
             access.Name = "access";
-            access.Size = new Size(151, 28);
+            access.Size = new Size(300, 28);
             access.TabIndex = 2;
             access.Text = "yetki seciniz";
             // 
             // registerButton
             // 
-            registerButton.Location = new Point(286, 241);
+            registerButton.BackColor = Color.FromArgb(217, 56, 30);
+            registerButton.FlatStyle = FlatStyle.Flat;
+            registerButton.ForeColor = Color.White;
+            registerButton.Location = new Point(250, 270);
             registerButton.Name = "registerButton";
-            registerButton.Size = new Size(94, 29);
+            registerButton.Size = new Size(300, 42);
             registerButton.TabIndex = 3;
             registerButton.Text = "Kayit Et";
-            registerButton.UseVisualStyleBackColor = true;
+            registerButton.UseVisualStyleBackColor = false;
             registerButton.Click += registerButton_Click;
             // 
             // maill
             // 
-            maill.Location = new Point(265, 149);
+            maill.BackColor = Color.White;
+            maill.BorderStyle = BorderStyle.FixedSingle;
+            maill.ForeColor = Color.FromArgb(20, 20, 20);
+            maill.Location = new Point(250, 176);
             maill.Name = "maill";
             maill.PlaceholderText = "Mail";
-            maill.Size = new Size(151, 27);
+            maill.Size = new Size(300, 27);
             maill.TabIndex = 4;
             // 
             // register
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(960, 640);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(800, 450);
             Controls.Add(maill);
             Controls.Add(registerButton);
             Controls.Add(access);
@@ -92,7 +107,7 @@ namespace Restorant_Management
             Controls.Add(username);
             Name = "register";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "register";
+            Text = "Kayit Ol";
             Load += register_Load;
             ResumeLayout(false);
             PerformLayout();

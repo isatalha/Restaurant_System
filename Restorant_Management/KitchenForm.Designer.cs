@@ -33,21 +33,24 @@ namespace Restorant_Management
             // 
             // flowKitchen
             // 
-            flowKitchen.Location = new Point(12, 12);
+            flowKitchen.AutoScroll = true;
+            flowKitchen.BackColor = Color.FromArgb(234, 230, 223);
+            flowKitchen.BorderStyle = BorderStyle.FixedSingle;
+            flowKitchen.Location = new Point(24, 68);
             flowKitchen.Name = "flowKitchen";
-            flowKitchen.Size = new Size(585, 676);
+            flowKitchen.Size = new Size(1336, 608);
             flowKitchen.TabIndex = 0;
             // 
             // KitchenForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(1280, 760);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(1384, 700);
             Controls.Add(flowKitchen);
             Name = "KitchenForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "KitchenForm";
+            Text = "Mutfak Ekrani";
             Load += KitchenForm_Load;
             ResumeLayout(false);
         }

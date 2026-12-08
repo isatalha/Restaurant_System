@@ -28,8 +28,7 @@ namespace Restorant_Management
 
         private void KitchenOrderTracker_Load(object sender, EventArgs e)
         {
-
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void accept_Click(object sender, EventArgs e)

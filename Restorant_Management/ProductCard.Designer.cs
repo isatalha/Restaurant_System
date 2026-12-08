@@ -37,41 +37,50 @@
             // 
             // lblName
             // 
-            lblName.AutoSize = true;
-            lblName.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblName.Location = new Point(96, 89);
+            lblName.BackColor = Color.White;
+            lblName.Font = new Font("Segoe UI", 11F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblName.ForeColor = Color.FromArgb(20, 20, 20);
+            lblName.Location = new Point(16, 164);
             lblName.Name = "lblName";
-            lblName.Size = new Size(96, 38);
+            lblName.Size = new Size(268, 34);
             lblName.TabIndex = 0;
-            lblName.Text = "label1";
+            lblName.Text = "Urun Adi";
+            lblName.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblPrice
             // 
-            lblPrice.AutoSize = true;
-            lblPrice.Font = new Font("Segoe UI", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lblPrice.Location = new Point(98, 137);
+            lblPrice.BackColor = Color.White;
+            lblPrice.Font = new Font("Consolas", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblPrice.ForeColor = Color.FromArgb(217, 56, 30);
+            lblPrice.Location = new Point(16, 200);
             lblPrice.Name = "lblPrice";
-            lblPrice.Size = new Size(96, 38);
+            lblPrice.Size = new Size(268, 32);
             lblPrice.TabIndex = 1;
-            lblPrice.Text = "label1";
+            lblPrice.Text = "0,00 ₺";
+            lblPrice.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // btnAdd
             // 
-            btnAdd.Font = new Font("Segoe UI", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnAdd.Location = new Point(69, 213);
+            btnAdd.BackColor = Color.FromArgb(226, 221, 213);
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.Font = new Font("Consolas", 10F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAdd.ForeColor = Color.FromArgb(20, 20, 20);
+            btnAdd.Location = new Point(20, 242);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(145, 40);
+            btnAdd.Size = new Size(260, 42);
             btnAdd.TabIndex = 2;
             btnAdd.Text = "Sepete Ekle";
-            btnAdd.UseVisualStyleBackColor = true;
+            btnAdd.UseVisualStyleBackColor = false;
             btnAdd.Click += btnAdd_Click;
             // 
             // productPicture
             // 
-            productPicture.Location = new Point(115, 40);
+            productPicture.BackColor = Color.FromArgb(234, 230, 223);
+            productPicture.BorderStyle = BorderStyle.FixedSingle;
+            productPicture.Location = new Point(20, 16);
             productPicture.Name = "productPicture";
-            productPicture.Size = new Size(46, 46);
-            productPicture.SizeMode = PictureBoxSizeMode.StretchImage;
+            productPicture.Size = new Size(260, 134);
+            productPicture.SizeMode = PictureBoxSizeMode.Zoom;
             productPicture.TabIndex = 4;
             productPicture.TabStop = false;
             productPicture.Click += productPicture_Click;
@@ -80,6 +89,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.White;
             Controls.Add(productPicture);
             Controls.Add(btnAdd);
             Controls.Add(lblPrice);

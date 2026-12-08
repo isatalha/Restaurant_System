@@ -34,32 +34,39 @@ namespace Restorant_Management
             // 
             // authKey
             // 
-            authKey.Location = new Point(57, 65);
+            authKey.BackColor = Color.White;
+            authKey.BorderStyle = BorderStyle.FixedSingle;
+            authKey.ForeColor = Color.FromArgb(20, 20, 20);
+            authKey.Location = new Point(40, 88);
             authKey.Name = "authKey";
             authKey.PlaceholderText = "Dogrulama Kodu";
-            authKey.Size = new Size(125, 27);
+            authKey.Size = new Size(280, 27);
             authKey.TabIndex = 0;
             // 
             // button1
             // 
-            button1.Location = new Point(69, 108);
+            button1.BackColor = Color.FromArgb(217, 56, 30);
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.ForeColor = Color.White;
+            button1.Location = new Point(40, 134);
             button1.Name = "button1";
-            button1.Size = new Size(94, 29);
+            button1.Size = new Size(280, 40);
             button1.TabIndex = 1;
-            button1.Text = "button1";
-            button1.UseVisualStyleBackColor = true;
+            button1.Text = "Dogrula";
+            button1.UseVisualStyleBackColor = false;
             button1.Click += button1_Click;
             // 
             // AuthenticationCode
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(560, 380);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(360, 240);
             Controls.Add(button1);
             Controls.Add(authKey);
             Name = "AuthenticationCode";
             StartPosition = FormStartPosition.CenterScreen;
+            Text = "Dogrulama Kodu";
             Load += AuthenticationCode_Load;
             ResumeLayout(false);
             PerformLayout();

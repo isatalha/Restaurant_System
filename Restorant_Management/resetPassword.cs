@@ -30,6 +30,7 @@ namespace Restorant_Management
             txtNewPsw.Visible = false;
             btnCheckCode.Visible = false;
             txtNewPsw2.Visible = false;
+
             IndustrialBrutalistTheme.Apply(this);
         }
 

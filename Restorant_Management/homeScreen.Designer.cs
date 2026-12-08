@@ -47,136 +47,169 @@ namespace Restorant_Management
             // products
             // 
             products.AutoScroll = true;
-            products.Location = new Point(12, 57);
+            products.BackColor = Color.FromArgb(234, 230, 223);
+            products.BorderStyle = BorderStyle.FixedSingle;
+            products.Location = new Point(20, 114);
             products.Name = "products";
-            products.Size = new Size(1024, 655);
+            products.Size = new Size(1036, 696);
             products.TabIndex = 0;
             products.Paint += products_Paint;
             // 
             // addProduct
             // 
-            addProduct.Location = new Point(1206, 629);
+            addProduct.BackColor = Color.FromArgb(226, 221, 213);
+            addProduct.FlatStyle = FlatStyle.Flat;
+            addProduct.ForeColor = Color.FromArgb(20, 20, 20);
+            addProduct.Location = new Point(1080, 610);
             addProduct.Name = "addProduct";
-            addProduct.Size = new Size(149, 52);
+            addProduct.Size = new Size(404, 46);
             addProduct.TabIndex = 1;
             addProduct.Text = "Urun Ekle";
-            addProduct.UseVisualStyleBackColor = true;
+            addProduct.UseVisualStyleBackColor = false;
             addProduct.Click += addProduct_Click;
             // 
             // cart
             // 
             cart.AutoScroll = true;
+            cart.BackColor = Color.White;
+            cart.BorderStyle = BorderStyle.FixedSingle;
             cart.FlowDirection = FlowDirection.TopDown;
-            cart.Location = new Point(1097, 28);
+            cart.Location = new Point(1080, 64);
             cart.Name = "cart";
-            cart.Size = new Size(383, 306);
+            cart.Size = new Size(404, 360);
             cart.TabIndex = 2;
             cart.WrapContents = false;
             cart.Paint += cart_Paint;
             // 
             // lblTotPrice
             // 
-            lblTotPrice.AutoSize = true;
-            lblTotPrice.Location = new Point(1444, 360);
+            lblTotPrice.ForeColor = Color.FromArgb(217, 56, 30);
+            lblTotPrice.Location = new Point(1264, 442);
             lblTotPrice.Name = "lblTotPrice";
-            lblTotPrice.Size = new Size(36, 20);
+            lblTotPrice.Size = new Size(220, 32);
             lblTotPrice.TabIndex = 3;
-            lblTotPrice.Text = "0,00";
+            lblTotPrice.Text = "0,00 ₺";
+            lblTotPrice.TextAlign = ContentAlignment.MiddleRight;
             // 
             // btnConfirmOrder
             // 
-            btnConfirmOrder.Location = new Point(1173, 345);
+            btnConfirmOrder.BackColor = Color.FromArgb(217, 56, 30);
+            btnConfirmOrder.FlatStyle = FlatStyle.Flat;
+            btnConfirmOrder.ForeColor = Color.White;
+            btnConfirmOrder.Location = new Point(1080, 488);
             btnConfirmOrder.Name = "btnConfirmOrder";
-            btnConfirmOrder.Size = new Size(197, 51);
+            btnConfirmOrder.Size = new Size(404, 48);
             btnConfirmOrder.TabIndex = 4;
-            btnConfirmOrder.Text = "Sıparısı Gonder";
-            btnConfirmOrder.UseVisualStyleBackColor = true;
+            btnConfirmOrder.Text = "Siparisi Gonder";
+            btnConfirmOrder.UseVisualStyleBackColor = false;
             btnConfirmOrder.Click += btnConfirmOrder_Click;
             // 
             // label1
             // 
-            label1.AutoSize = true;
-            label1.Location = new Point(1376, 360);
+            label1.ForeColor = Color.FromArgb(87, 84, 78);
+            label1.Location = new Point(1180, 442);
             label1.Name = "label1";
-            label1.Size = new Size(50, 20);
+            label1.Size = new Size(80, 32);
             label1.TabIndex = 5;
             label1.Text = "Tutar :";
+            label1.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblUser
             // 
-            lblUser.AutoSize = true;
-            lblUser.Location = new Point(1250, 585);
+            lblUser.BackColor = Color.FromArgb(234, 230, 223);
+            lblUser.ForeColor = Color.FromArgb(20, 20, 20);
+            lblUser.Location = new Point(1080, 560);
             lblUser.Name = "lblUser";
-            lblUser.Size = new Size(83, 20);
+            lblUser.Size = new Size(404, 36);
             lblUser.TabIndex = 6;
             lblUser.Text = "Active User";
+            lblUser.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // adminPanel
             // 
-            adminPanel.Location = new Point(1186, 696);
+            adminPanel.BackColor = Color.FromArgb(226, 221, 213);
+            adminPanel.FlatStyle = FlatStyle.Flat;
+            adminPanel.ForeColor = Color.FromArgb(20, 20, 20);
+            adminPanel.Location = new Point(1080, 668);
             adminPanel.Name = "adminPanel";
-            adminPanel.Size = new Size(196, 51);
+            adminPanel.Size = new Size(404, 46);
             adminPanel.TabIndex = 7;
-            adminPanel.Text = "Kullanici Ekle";
-            adminPanel.UseVisualStyleBackColor = true;
+            adminPanel.Text = "Yonetim Paneli";
+            adminPanel.UseVisualStyleBackColor = false;
             adminPanel.Click += adminPanel_Click;
             // 
             // tableNo
             // 
-            tableNo.Location = new Point(1097, 358);
+            tableNo.BackColor = Color.White;
+            tableNo.BorderStyle = BorderStyle.FixedSingle;
+            tableNo.ForeColor = Color.FromArgb(20, 20, 20);
+            tableNo.Location = new Point(1080, 444);
             tableNo.Maximum = new decimal(new int[] { 50, 0, 0, 0 });
             tableNo.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
             tableNo.Name = "tableNo";
-            tableNo.Size = new Size(70, 27);
+            tableNo.Size = new Size(84, 27);
             tableNo.TabIndex = 8;
+            tableNo.TextAlign = HorizontalAlignment.Center;
             tableNo.Value = new decimal(new int[] { 1, 0, 0, 0 });
             // 
             // getAll
             // 
-            getAll.Location = new Point(22, 22);
+            getAll.BackColor = Color.FromArgb(226, 221, 213);
+            getAll.FlatStyle = FlatStyle.Flat;
+            getAll.ForeColor = Color.FromArgb(20, 20, 20);
+            getAll.Location = new Point(20, 64);
             getAll.Name = "getAll";
-            getAll.Size = new Size(94, 29);
+            getAll.Size = new Size(120, 38);
             getAll.TabIndex = 9;
             getAll.Text = "Hepsi";
-            getAll.UseVisualStyleBackColor = true;
+            getAll.UseVisualStyleBackColor = false;
             getAll.Click += getAll_Click;
             // 
             // getFoods
             // 
-            getFoods.Location = new Point(134, 22);
+            getFoods.BackColor = Color.FromArgb(226, 221, 213);
+            getFoods.FlatStyle = FlatStyle.Flat;
+            getFoods.ForeColor = Color.FromArgb(20, 20, 20);
+            getFoods.Location = new Point(152, 64);
             getFoods.Name = "getFoods";
-            getFoods.Size = new Size(94, 29);
+            getFoods.Size = new Size(130, 38);
             getFoods.TabIndex = 10;
             getFoods.Text = "Yemekler";
-            getFoods.UseVisualStyleBackColor = true;
+            getFoods.UseVisualStyleBackColor = false;
             getFoods.Click += getFoods_Click_1;
             // 
             // getDeserts
             // 
-            getDeserts.Location = new Point(256, 22);
+            getDeserts.BackColor = Color.FromArgb(226, 221, 213);
+            getDeserts.FlatStyle = FlatStyle.Flat;
+            getDeserts.ForeColor = Color.FromArgb(20, 20, 20);
+            getDeserts.Location = new Point(294, 64);
             getDeserts.Name = "getDeserts";
-            getDeserts.Size = new Size(94, 29);
+            getDeserts.Size = new Size(130, 38);
             getDeserts.TabIndex = 11;
             getDeserts.Text = "Tatlılar";
-            getDeserts.UseVisualStyleBackColor = true;
+            getDeserts.UseVisualStyleBackColor = false;
             getDeserts.Click += getDeserts_Click;
             // 
             // getBvg
             // 
-            getBvg.Location = new Point(378, 22);
+            getBvg.BackColor = Color.FromArgb(226, 221, 213);
+            getBvg.FlatStyle = FlatStyle.Flat;
+            getBvg.ForeColor = Color.FromArgb(20, 20, 20);
+            getBvg.Location = new Point(436, 64);
             getBvg.Name = "getBvg";
-            getBvg.Size = new Size(94, 29);
+            getBvg.Size = new Size(130, 38);
             getBvg.TabIndex = 12;
             getBvg.Text = "İçecekler";
-            getBvg.UseVisualStyleBackColor = true;
+            getBvg.UseVisualStyleBackColor = false;
             getBvg.Click += getBvg_Click;
             // 
             // homeScreen
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(1480, 860);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(1508, 835);
             Controls.Add(getBvg);
             Controls.Add(getDeserts);
             Controls.Add(getFoods);
@@ -192,7 +225,7 @@ namespace Restorant_Management
             Controls.Add(products);
             Name = "homeScreen";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "homeScreen";
+            Text = "POS - Ana Ekran";
             Load += homeScreen_Load;
             ((System.ComponentModel.ISupportInitialize)tableNo).EndInit();
             ResumeLayout(false);

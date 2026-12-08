@@ -33,21 +33,24 @@ namespace Restorant_Management
             // 
             // flwActiveOrders
             // 
-            flwActiveOrders.Location = new Point(12, 27);
+            flwActiveOrders.AutoScroll = true;
+            flwActiveOrders.BackColor = Color.FromArgb(234, 230, 223);
+            flwActiveOrders.BorderStyle = BorderStyle.FixedSingle;
+            flwActiveOrders.Location = new Point(24, 68);
             flwActiveOrders.Name = "flwActiveOrders";
-            flwActiveOrders.Size = new Size(712, 817);
+            flwActiveOrders.Size = new Size(1345, 786);
             flwActiveOrders.TabIndex = 0;
             // 
             // WaiterForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(1280, 760);
+            BackColor = Color.FromArgb(244, 242, 237);
+            ClientSize = new Size(1393, 878);
             Controls.Add(flwActiveOrders);
             Name = "WaiterForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "WaiterForm";
+            Text = "Garson Takip";
             Load += WaiterForm_Load;
             ResumeLayout(false);
         }
