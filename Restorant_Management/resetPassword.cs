@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -21,7 +21,6 @@ namespace Restorant_Management
         public resetPassword()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void resetPassword_Load(object sender, EventArgs e)
@@ -31,6 +30,7 @@ namespace Restorant_Management
             txtNewPsw.Visible = false;
             btnCheckCode.Visible = false;
             txtNewPsw2.Visible = false;
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void btnResetPsw_Click(object sender, EventArgs e)

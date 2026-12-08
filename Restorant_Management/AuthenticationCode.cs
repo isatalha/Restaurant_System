@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -19,12 +19,12 @@ namespace Restorant_Management
         {
             InitializeComponent();
             _expectedCode = expectedCode;
-            IndustrialBrutalistTheme.Apply(this);
+            
         }
 
         private void AuthenticationCode_Load(object sender, EventArgs e)
         {
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void button1_Click(object sender, EventArgs e)

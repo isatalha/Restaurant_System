@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class WaiterForm
     {
@@ -47,7 +47,7 @@
             Controls.Add(flwActiveOrders);
             Name = "WaiterForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // GARSON TERMINALI";
+            Text = "WaiterForm";
             Load += WaiterForm_Load;
             ResumeLayout(false);
         }

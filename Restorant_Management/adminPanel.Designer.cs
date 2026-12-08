@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class adminPanel
     {
@@ -69,7 +69,7 @@
             addUser.Name = "addUser";
             addUser.Size = new Size(248, 64);
             addUser.TabIndex = 3;
-            addUser.Text = "KULLANICI EKLE";
+            addUser.Text = "button1";
             addUser.UseVisualStyleBackColor = true;
             addUser.Click += addUser_Click;
             // 
@@ -78,14 +78,14 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(1280, 760);
+            ClientSize = new Size(1320, 780);
             Controls.Add(addUser);
             Controls.Add(totalRevenueLabel);
             Controls.Add(refreshData);
             Controls.Add(salesDetails);
             Name = "adminPanel";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // YONETIM PANELI";
+            Text = "adminPanel";
             Load += adminPanel_Load;
             ((System.ComponentModel.ISupportInitialize)salesDetails).EndInit();
             ResumeLayout(false);

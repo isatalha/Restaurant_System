@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -17,7 +17,6 @@ namespace Restorant_Management
         public addProduct()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void foodPrice_TextChanged(object sender, EventArgs e)
@@ -27,7 +26,7 @@ namespace Restorant_Management
 
         private void addProduct_Load(object sender, EventArgs e)
         {
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void addProd_Click(object sender, EventArgs e)

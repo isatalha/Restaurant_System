@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class KitchenForm
     {
@@ -47,7 +47,7 @@
             Controls.Add(flowKitchen);
             Name = "KitchenForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // MUTFAK EKRANI";
+            Text = "KitchenForm";
             Load += KitchenForm_Load;
             ResumeLayout(false);
         }

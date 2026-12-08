@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -13,7 +13,6 @@ namespace Restorant_Management
         public KitchenForm()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void GetOrders(int orderId)
@@ -77,6 +76,7 @@ namespace Restorant_Management
         private void KitchenForm_Load(object sender, EventArgs e)
         {
             GetOrders(5);
+            IndustrialBrutalistTheme.Apply(this);
         }
     }
 }

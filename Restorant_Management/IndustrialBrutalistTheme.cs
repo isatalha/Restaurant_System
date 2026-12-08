@@ -2,1693 +2,542 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Windows.Forms;
 
 namespace Restorant_Management
 {
-    /// <summary>
-    /// Single-module cohesive theme, typography, GDI+ border renderer, and symmetric layout engine
-    /// implementing a Dark Industrial Brutalist design system across all WinForms and UserControls.
-    /// </summary>
-    public static class IndustrialBrutalistTheme
+    internal static class IndustrialBrutalistTheme
     {
-        // =====================================================================
-        // 1. EXACT COLOR PALETTE (Dark Industrial Brutalism — No Neon/Phosphor)
-        // =====================================================================
+        // --- Kesin Koyu Endüstriyel Brütalist Renk Paleti ---
         public static readonly Color CanvasBg = ColorTranslator.FromHtml("#111111");
-        public static readonly Color SurfacePrimary = ColorTranslator.FromHtml("#1A1A1A");
-        public static readonly Color SurfaceSecondary = ColorTranslator.FromHtml("#222222");
-        public static readonly Color SurfaceGridAlt = ColorTranslator.FromHtml("#202020");
-        public static readonly Color SurfaceHeader = ColorTranslator.FromHtml("#2B2B2B");
+        public static readonly Color SurfaceBg = ColorTranslator.FromHtml("#1A1A1A");
+        public static readonly Color InputBg = ColorTranslator.FromHtml("#222222");
+        public static readonly Color AltRowBg = ColorTranslator.FromHtml("#202020");
+        public static readonly Color HeaderBg = ColorTranslator.FromHtml("#2B2B2B");
 
-        public static readonly Color BorderStandard = ColorTranslator.FromHtml("#3D3D3D");
-        public static readonly Color BorderAccent = ColorTranslator.FromHtml("#5E5E5E");
+        public static readonly Color BorderSubtle = ColorTranslator.FromHtml("#3D3D3D");
+        public static readonly Color BorderStrong = ColorTranslator.FromHtml("#5E5E5E");
 
         public static readonly Color TextPrimary = ColorTranslator.FromHtml("#F2F0EB");
         public static readonly Color TextSecondary = ColorTranslator.FromHtml("#9A9790");
 
         public static readonly Color AccentPrimary = ColorTranslator.FromHtml("#D9381E");
-        public static readonly Color AccentPrimaryHover = ColorTranslator.FromHtml("#B82D16");
-        public static readonly Color GridSelectedBg = ColorTranslator.FromHtml("#3A201C");
+        public static readonly Color AccentHover = ColorTranslator.FromHtml("#B82D16");
 
-        public static readonly Color SemanticSuccess = ColorTranslator.FromHtml("#2E6F40");
-        public static readonly Color SemanticSuccessHover = ColorTranslator.FromHtml("#245832");
-        public static readonly Color SemanticWarning = ColorTranslator.FromHtml("#B86B11");
-        public static readonly Color SemanticDanger = ColorTranslator.FromHtml("#9E1B1B");
-        public static readonly Color SemanticDangerHover = ColorTranslator.FromHtml("#7D1515");
+        public static readonly Color StatusSuccess = ColorTranslator.FromHtml("#2E6F40");
+        public static readonly Color StatusSuccessHover = ColorTranslator.FromHtml("#245933");
+        public static readonly Color StatusWarning = ColorTranslator.FromHtml("#B86B11");
+        public static readonly Color StatusWarningHover = ColorTranslator.FromHtml("#94550C");
+        public static readonly Color StatusDanger = ColorTranslator.FromHtml("#9E1B1B");
+        public static readonly Color StatusDangerHover = ColorTranslator.FromHtml("#7D1414");
 
-        // =====================================================================
-        // 2. STANDARD SCALE CONSTANTS
-        // =====================================================================
+        public static readonly Color SelectedRowBg = ColorTranslator.FromHtml("#3A201C");
+
+        // --- Standart Ölçek Sabitleri ---
+        public const int HeaderHeight = 48;
         public const int ButtonHeight = 40;
         public const int SmallButtonHeight = 32;
         public const int InputHeight = 36;
-        public const int OuterPadding = 24;
-        public const int ControlGap = 12;
-        public const int SectionGap = 20;
-        public const int HeaderBarHeight = 48;
+        public const int OuterMargin = 24;
+        public const int Gap = 12;
+        public const int BlockGap = 20;
         public const int GridHeaderHeight = 40;
         public const int GridRowHeight = 34;
 
-        // =====================================================================
-        // 3. TYPOGRAPHY HIERARCHY
-        // =====================================================================
-        private static readonly string MonoFamilyName = ResolveMonoFamily();
+        private const string AppliedTag = "IB_THEME_APPLIED";
+        private static readonly CultureInfo TrCulture = CultureInfo.GetCultureInfo("tr-TR");
 
-        private static string ResolveMonoFamily()
-        {
-            foreach (FontFamily family in FontFamily.Families)
-            {
-                if (string.Equals(family.Name, "Cascadia Mono", StringComparison.OrdinalIgnoreCase))
-                    return "Cascadia Mono";
-            }
-            foreach (FontFamily family in FontFamily.Families)
-            {
-                if (string.Equals(family.Name, "Consolas", StringComparison.OrdinalIgnoreCase))
-                    return "Consolas";
-            }
-            return FontFamily.GenericMonospace.Name;
-        }
-
-        public static Font MonoFont(float size, FontStyle style = FontStyle.Bold)
-            => new Font(MonoFamilyName, size, style, GraphicsUnit.Point);
-
-        public static Font SansFont(float size, FontStyle style = FontStyle.Regular)
-            => new Font("Segoe UI", size, style, GraphicsUnit.Point);
-
-        // Track applied roots without touching Control.Tag
-        private static readonly ConditionalWeakTable<Control, object> AppliedControls = new();
-
-        public enum ButtonRole
+        private enum ButtonRole
         {
             Primary,
             Secondary,
             Success,
-            Danger,
-            Filter
+            Warning,
+            Danger
         }
 
-        // =====================================================================
-        // 4. PUBLIC ENTRY POINTS
-        // =====================================================================
+        // --- Tipografi Yardımcıları ---
+        public static Font MonoFont(float size, FontStyle style = FontStyle.Bold)
+        {
+            return new Font("Consolas", size, style, GraphicsUnit.Point);
+        }
 
-        /// <summary>
-        /// Applies the Dark Industrial Brutalist theme, 48px top header bar, centered symmetric
-        /// layout, GDI+ sharp borders, and double-buffering to any Form or UserControl.
-        /// Safe to call multiple times (idempotent).
-        /// </summary>
+        public static Font UiFont(float size, FontStyle style = FontStyle.Regular)
+        {
+            return new Font("Segoe UI", size, style, GraphicsUnit.Point);
+        }
+
+        private static string Upper(string text)
+        {
+            return string.IsNullOrEmpty(text) ? string.Empty : text.ToUpper(TrCulture);
+        }
+
+        // --- Ana Giriş Noktası ---
         public static void Apply(Control root)
         {
             if (root == null) return;
-            if (AppliedControls.TryGetValue(root, out _)) return;
-            AppliedControls.Add(root, new object());
+            if (Equals(root.Tag, AppliedTag)) return;
 
-            EnableDoubleBuffering(root);
+            EnableDoubleBufferingRecursive(root);
 
-            if (root is Form form)
+            if (root is loginForm lf)
             {
-                ApplyForm(form);
+                ApplyLoginForm(lf);
             }
-            else if (root is ProductCard card)
+            else if (root is register rf)
             {
-                ApplyProductCard(card);
+                ApplyRegisterForm(rf);
             }
-            else if (root is userCart cartItem)
+            else if (root is resetPassword rp)
             {
-                ApplyUserCart(cartItem);
+                ApplyResetPasswordForm(rp);
             }
-            else if (root is KitchenOrderTracker tracker)
+            else if (root is AuthenticationCode ac)
             {
-                ApplyKitchenOrderTracker(tracker);
+                ApplyAuthenticationCodeForm(ac);
             }
+            else if (root is homeScreen hs)
+            {
+                ApplyHomeScreen(hs);
+            }
+            else if (root is addProduct ap)
+            {
+                ApplyAddProductForm(ap);
+            }
+            else if (root is adminPanel adm)
+            {
+                ApplyAdminPanelForm(adm);
+            }
+            else if (root is KitchenForm kf)
+            {
+                ApplyKitchenForm(kf);
+            }
+            else if (root is WaiterForm wf)
+            {
+                ApplyWaiterForm(wf);
+            }
+            else if (root is ProductCard pc)
+            {
+                ApplyProductCard(pc);
+            }
+            else if (root is userCart uc)
+            {
+                ApplyUserCart(uc);
+            }
+            else if (root is KitchenOrderTracker kot)
+            {
+                ApplyKitchenOrderTracker(kot);
+            }
+            else if (root is Form genericForm)
+            {
+                ConfigureFormBase(genericForm, Upper(genericForm.Text), "SISTEM HAZIR");
+            }
+
+            root.Tag = AppliedTag;
         }
 
-        // =====================================================================
-        // 5. FORM DISPATCHER & SHARED INDUSTRIAL SKELETON
-        // =====================================================================
-        private static void ApplyForm(Form form)
+        // --- Form Temel Yapılandırması & Ortak 48px Üst Başlık Şeridi ---
+        private static Panel ConfigureFormBase(Form form, string leftTitle, string rightStatus, Control? rightStatusControl = null)
         {
             form.SuspendLayout();
             form.BackColor = CanvasBg;
             form.ForeColor = TextPrimary;
+            form.Font = UiFont(10f);
             form.StartPosition = FormStartPosition.CenterScreen;
+            form.FormBorderStyle = FormBorderStyle.Sizable;
+            EnableDoubleBuffering(form);
 
-            switch (form)
+            Panel headerBar = new Panel
             {
-                case loginForm f:
-                    BuildLoginLayout(f);
-                    break;
-                case register f:
-                    BuildRegisterLayout(f);
-                    break;
-                case AuthenticationCode f:
-                    BuildAuthCodeLayout(f);
-                    break;
-                case resetPassword f:
-                    BuildResetPasswordLayout(f);
-                    break;
-                case addProduct f:
-                    BuildAddProductLayout(f);
-                    break;
-                case homeScreen f:
-                    BuildHomeScreenLayout(f);
-                    break;
-                case adminPanel f:
-                    BuildAdminPanelLayout(f);
-                    break;
-                case KitchenForm f:
-                    BuildKitchenFormLayout(f);
-                    break;
-                case WaiterForm f:
-                    BuildWaiterFormLayout(f);
-                    break;
-                default:
-                    StyleControlTree(form);
-                    break;
-            }
-
-            form.ResumeLayout(true);
-        }
-
-        /// <summary>
-        /// Creates the mandatory 48px industrial top bar with uppercase monospace title on the left,
-        /// system/user status badge on the right, and a 2px industrial divider line below.
-        /// </summary>
-        private static Panel CreateTopHeaderBar(string title, string statusText, Control? rightCustomControl = null)
-        {
-            Panel header = new Panel
-            {
+                Name = "_ibHeaderBar",
                 Dock = DockStyle.Top,
-                Height = HeaderBarHeight,
-                BackColor = SurfaceHeader,
-                Padding = new Padding(OuterPadding, 0, OuterPadding, 2),
-                Margin = Padding.Empty
+                Height = HeaderHeight,
+                BackColor = HeaderBg,
+                Padding = new Padding(20, 0, 20, 2)
             };
-            EnableDoubleBuffering(header);
+            EnableDoubleBuffering(headerBar);
 
-            header.Paint += (s, e) =>
+            headerBar.Paint += (s, e) =>
             {
-                // 2px industrial bottom divider (#D9381E accent strip + #5E5E5E base line)
-                using Pen linePen = new Pen(BorderAccent, 2f);
-                int y = header.Height - 1;
-                e.Graphics.DrawLine(linePen, 0, y, header.Width, y);
-
-                using Pen accentPen = new Pen(AccentPrimary, 2f);
-                e.Graphics.DrawLine(accentPen, 0, y, Math.Min(260, header.Width), y);
+                e.Graphics.SmoothingMode = SmoothingMode.None;
+                using (Brush accentBrush = new SolidBrush(AccentPrimary))
+                {
+                    // Sol endüstriyel işaret bloğu
+                    e.Graphics.FillRectangle(accentBrush, 0, 0, 6, headerBar.Height - 2);
+                    // Alt 2px endüstriyel ayırıcı çizgi
+                    e.Graphics.FillRectangle(accentBrush, 0, headerBar.Height - 2, headerBar.Width, 2);
+                }
             };
 
             Label lblTitle = new Label
             {
-                Text = title.ToUpperInvariant(),
+                Name = "_ibHeaderTitle",
+                AutoSize = false,
+                Dock = DockStyle.Left,
+                Width = 560,
+                Text = Upper(leftTitle),
                 Font = MonoFont(11f, FontStyle.Bold),
                 ForeColor = TextPrimary,
                 BackColor = Color.Transparent,
-                AutoSize = false,
-                Dock = DockStyle.Left,
-                Width = 620,
                 TextAlign = ContentAlignment.MiddleLeft
             };
 
-            Panel rightHost = new Panel
+            Panel rightPanel = new Panel
             {
+                Name = "_ibHeaderRight",
                 Dock = DockStyle.Right,
                 Width = 380,
                 BackColor = Color.Transparent
             };
 
-            if (rightCustomControl != null)
+            if (rightStatusControl != null)
             {
-                rightCustomControl.Parent = rightHost;
-                rightCustomControl.AutoSize = false;
-                rightCustomControl.Dock = DockStyle.Fill;
-                rightCustomControl.Font = MonoFont(9.5f, FontStyle.Bold);
-                rightCustomControl.ForeColor = TextPrimary;
-                rightCustomControl.BackColor = Color.Transparent;
-                if (rightCustomControl is Label lbl)
+                Label prefix = new Label
                 {
-                    lbl.TextAlign = ContentAlignment.MiddleRight;
-                }
+                    AutoSize = true,
+                    Text = "OPERATOR // ",
+                    Font = MonoFont(9.5f, FontStyle.Bold),
+                    ForeColor = TextSecondary,
+                    BackColor = Color.Transparent
+                };
+
+                rightStatusControl.Font = MonoFont(10f, FontStyle.Bold);
+                rightStatusControl.ForeColor = AccentPrimary;
+                rightStatusControl.BackColor = Color.Transparent;
+                rightStatusControl.AutoSize = true;
+
+                FlowLayoutPanel statusFlow = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Right,
+                    AutoSize = true,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    BackColor = Color.Transparent,
+                    Margin = Padding.Empty,
+                    Padding = new Padding(0, 12, 0, 0)
+                };
+                prefix.Margin = new Padding(0, 1, 0, 0);
+                rightStatusControl.Margin = new Padding(0, 0, 0, 0);
+                statusFlow.Controls.Add(prefix);
+                statusFlow.Controls.Add(rightStatusControl);
+                rightPanel.Controls.Add(statusFlow);
             }
             else
             {
                 Label lblStatus = new Label
                 {
-                    Text = statusText.ToUpperInvariant(),
+                    Name = "_ibHeaderStatus",
+                    Dock = DockStyle.Fill,
+                    Text = Upper(rightStatus),
                     Font = MonoFont(9.5f, FontStyle.Bold),
                     ForeColor = TextSecondary,
                     BackColor = Color.Transparent,
-                    AutoSize = false,
-                    Dock = DockStyle.Fill,
                     TextAlign = ContentAlignment.MiddleRight
                 };
-                rightHost.Controls.Add(lblStatus);
+                rightPanel.Controls.Add(lblStatus);
             }
 
-            header.Controls.Add(lblTitle);
-            header.Controls.Add(rightHost);
-            return header;
-        }
+            headerBar.Controls.Add(rightPanel);
+            headerBar.Controls.Add(lblTitle);
 
-        /// <summary>
-        /// Wraps a fixed-width card panel inside a 3x3 TableLayoutPanel so it remains symmetrically
-        /// centered horizontally and vertically regardless of window resize or maximize.
-        /// </summary>
-        private static TableLayoutPanel CreateCenteredStage(Panel cardPanel)
-        {
-            TableLayoutPanel stage = new TableLayoutPanel
+            Panel bodyCanvas = new Panel
             {
+                Name = "_ibBodyCanvas",
                 Dock = DockStyle.Fill,
                 BackColor = CanvasBg,
-                ColumnCount = 3,
-                RowCount = 3,
-                Padding = new Padding(OuterPadding)
+                Padding = new Padding(OuterMargin)
             };
-            EnableDoubleBuffering(stage);
+            EnableDoubleBuffering(bodyCanvas);
 
-            stage.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            stage.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            stage.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            form.Controls.Add(bodyCanvas);
+            form.Controls.Add(headerBar);
+            headerBar.SendToBack();
+            bodyCanvas.BringToFront();
 
-            stage.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-            stage.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            stage.RowStyles.Add(new RowStyle(SizeType.Percent, 50f));
-
-            cardPanel.Anchor = AnchorStyles.None;
-            cardPanel.Margin = Padding.Empty;
-            stage.Controls.Add(cardPanel, 1, 1);
-
-            return stage;
+            return bodyCanvas;
         }
 
-        private static Panel CreateCardPanel(int width, int minimumHeight)
+        private static Panel CreateSurfaceCard(int width = 440, bool withTopWarningStripe = true)
         {
             Panel card = new Panel
             {
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(width, minimumHeight),
-                MaximumSize = new Size(width, 0),
-                BackColor = SurfacePrimary,
-                Padding = new Padding(OuterPadding)
+                BackColor = SurfaceBg,
+                Width = width,
+                Padding = new Padding(28, withTopWarningStripe ? 28 : 24, 28, 24)
             };
-            AttachSharpBorder(card, BorderStandard, 1);
+            EnableDoubleBuffering(card);
+            AttachBrutalistBorder(card, BorderStrong, 1, withTopWarningStripe ? AccentPrimary : (Color?)null, withTopWarningStripe ? 3 : 0);
             return card;
         }
 
-        private static Label CreateFieldLabel(string text)
+        private static void CenterControlInParent(Panel parent, Control child)
         {
-            return new Label
+            void Reposition()
             {
-                Text = text.ToUpperInvariant(),
-                Font = MonoFont(8.5f, FontStyle.Bold),
-                ForeColor = TextSecondary,
-                BackColor = Color.Transparent,
-                AutoSize = false,
-                Height = 18,
-                Margin = new Padding(0, 4, 0, 4),
-                TextAlign = ContentAlignment.BottomLeft
+                int availW = Math.Max(0, parent.ClientSize.Width - parent.Padding.Horizontal);
+                int availH = Math.Max(0, parent.ClientSize.Height - parent.Padding.Vertical);
+                int x = parent.Padding.Left + Math.Max(0, (availW - child.Width) / 2);
+                int y = parent.Padding.Top + Math.Max(0, (availH - child.Height) / 2);
+                child.Location = new Point(x, y);
+            }
+
+            Reposition();
+            parent.Resize += (s, e) => Reposition();
+            child.SizeChanged += (s, e) => Reposition();
+        }
+
+        private static void AttachBrutalistBorder(Control ctrl, Color borderColor, int thickness = 1, Color? topStripeColor = null, int topStripeThickness = 0)
+        {
+            ctrl.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.None;
+                using (Pen pen = new Pen(borderColor, thickness))
+                {
+                    int offset = thickness / 2;
+                    e.Graphics.DrawRectangle(pen, offset, offset, ctrl.Width - thickness, ctrl.Height - thickness);
+                }
+                if (topStripeColor.HasValue && topStripeThickness > 0)
+                {
+                    using (Brush b = new SolidBrush(topStripeColor.Value))
+                    {
+                        e.Graphics.FillRectangle(b, 0, 0, ctrl.Width, topStripeThickness);
+                    }
+                }
             };
         }
 
-        private static Label CreateCardHeaderLabel(string title, string subtitle)
+        // --- Kontrol Stilleyicileri ---
+        private static void StyleButton(Button btn, ButtonRole role, int height = ButtonHeight, string? overrideText = null)
         {
-            return new Label
+            if (!string.IsNullOrEmpty(overrideText))
             {
-                Text = $"{title.ToUpperInvariant()}\r\n{subtitle}",
-                Font = MonoFont(10.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                BackColor = Color.Transparent,
-                AutoSize = false,
-                Height = 44,
-                Margin = new Padding(0, 0, 0, SectionGap / 2),
-                TextAlign = ContentAlignment.TopLeft
-            };
-        }
-
-        private static Panel CreateDividerLine(int width)
-        {
-            Panel line = new Panel
+                btn.Text = overrideText;
+            }
+            else
             {
-                Size = new Size(width, 1),
-                BackColor = BorderStandard,
-                Margin = new Padding(0, 8, 0, 8)
-            };
-            return line;
-        }
-
-        // =====================================================================
-        // 6. INDIVIDUAL FORM LAYOUTS (PRESERVING ALL CONTROL INSTANCES & EVENTS)
-        // =====================================================================
-
-        private static void BuildLoginLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // GIRIS";
-            form.ClientSize = new Size(920, 620);
-            form.MinimumSize = new Size(760, 560);
-
-            Control? userName = FindControl(form, "userName");
-            Control? password = FindControl(form, "password");
-            Control? btnLogin = FindControl(form, "login");
-            Control? btnRegister = FindControl(form, "register");
-            Control? btnReset = FindControl(form, "passwordReset");
-            Control? btnGuest = FindControl(form, "btnGuest");
-
-            Panel header = CreateTopHeaderBar("RESTORAN YONETIM // GIRIS TERMINALI", "SISTEM: HAZIR");
-
-            int cardWidth = 440;
-            int innerWidth = cardWidth - (OuterPadding * 2);
-            Panel card = CreateCardPanel(cardWidth, 100);
-
-            FlowLayoutPanel stack = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(innerWidth, 0),
-                MaximumSize = new Size(innerWidth, 0),
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                BackColor = SurfacePrimary,
-                Padding = Padding.Empty
-            };
-            EnableDoubleBuffering(stack);
-
-            Label cardTitle = new Label
-            {
-                Text = "OPERATOR GIRISI",
-                Font = MonoFont(13f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Size = new Size(innerWidth, 26),
-                Margin = new Padding(0, 0, 0, 2)
-            };
-            Label cardSub = new Label
-            {
-                Text = "Devam etmek icin kimlik bilgilerinizi girin",
-                Font = SansFont(9.5f),
-                ForeColor = TextSecondary,
-                Size = new Size(innerWidth, 22),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            stack.Controls.Add(cardTitle);
-            stack.Controls.Add(cardSub);
-
-            if (userName != null)
-            {
-                Label lbl = CreateFieldLabel("KULLANICI ADI");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(userName, innerWidth));
+                btn.Text = Upper(btn.Text);
             }
 
-            if (password != null)
-            {
-                Label lbl = CreateFieldLabel("SIFRE");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(password, innerWidth));
-            }
-
-            Panel spacer = new Panel { Size = new Size(innerWidth, 8), BackColor = Color.Transparent, Margin = Padding.Empty };
-            stack.Controls.Add(spacer);
-
-            if (btnLogin is Button bLogin)
-            {
-                StyleButton(bLogin, ButtonRole.Primary, "GIRIS YAP", innerWidth, ButtonHeight);
-                bLogin.Margin = new Padding(0, 0, 0, ControlGap);
-                bLogin.Parent = stack;
-            }
-
-            // Two-column row for Register and Password Reset
-            Panel rowPanel = new Panel
-            {
-                Size = new Size(innerWidth, ButtonHeight),
-                BackColor = Color.Transparent,
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            int halfWidth = (innerWidth - ControlGap) / 2;
-
-            if (btnRegister is Button bReg)
-            {
-                StyleButton(bReg, ButtonRole.Secondary, "KAYIT OL", halfWidth, ButtonHeight);
-                bReg.Location = new Point(0, 0);
-                bReg.Parent = rowPanel;
-            }
-            if (btnReset is Button bReset)
-            {
-                StyleButton(bReset, ButtonRole.Secondary, "SIFREMI UNUTTUM", innerWidth - halfWidth - ControlGap, ButtonHeight);
-                bReset.Location = new Point(halfWidth + ControlGap, 0);
-                bReset.Parent = rowPanel;
-            }
-            stack.Controls.Add(rowPanel);
-
-            stack.Controls.Add(CreateDividerLine(innerWidth));
-
-            if (btnGuest is Button bGuest)
-            {
-                StyleButton(bGuest, ButtonRole.Secondary, "MISAFIR GIRISI", innerWidth, ButtonHeight);
-                bGuest.Margin = new Padding(0, 4, 0, 0);
-                bGuest.Parent = stack;
-            }
-
-            card.Controls.Add(stack);
-            TableLayoutPanel stage = CreateCenteredStage(card);
-
-            form.Controls.Clear();
-            form.Controls.Add(stage);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildRegisterLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // KAYIT";
-            form.ClientSize = new Size(920, 620);
-            form.MinimumSize = new Size(760, 540);
-
-            Control? username = FindControl(form, "username");
-            Control? password = FindControl(form, "password");
-            Control? maill = FindControl(form, "maill");
-            Control? access = FindControl(form, "access");
-            Control? registerButton = FindControl(form, "registerButton");
-
-            Panel header = CreateTopHeaderBar("KAYIT MODULU // KULLANICI TANIMLAMA", "DOGRULAMA: E-POSTA");
-
-            int cardWidth = 440;
-            int innerWidth = cardWidth - (OuterPadding * 2);
-            Panel card = CreateCardPanel(cardWidth, 100);
-
-            FlowLayoutPanel stack = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(innerWidth, 0),
-                MaximumSize = new Size(innerWidth, 0),
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                BackColor = SurfacePrimary,
-                Padding = Padding.Empty
-            };
-            EnableDoubleBuffering(stack);
-
-            Label cardTitle = new Label
-            {
-                Text = "YENI KULLANICI KAYDI",
-                Font = MonoFont(13f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Size = new Size(innerWidth, 28),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            stack.Controls.Add(cardTitle);
-
-            if (username != null)
-            {
-                Label lbl = CreateFieldLabel("KULLANICI ADI");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(username, innerWidth));
-            }
-            if (password != null)
-            {
-                Label lbl = CreateFieldLabel("SIFRE");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(password, innerWidth));
-            }
-            if (maill != null)
-            {
-                Label lbl = CreateFieldLabel("E-POSTA ADRESI");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(maill, innerWidth));
-            }
-            if (access != null)
-            {
-                Label lbl = CreateFieldLabel("YETKI SEVIYESI");
-                lbl.Width = innerWidth;
-                lbl.Visible = access.Visible;
-                access.VisibleChanged += (s, e) => lbl.Visible = access.Visible;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(access, innerWidth));
-            }
-
-            if (registerButton is Button bReg)
-            {
-                StyleButton(bReg, ButtonRole.Primary, "KAYIT ET", innerWidth, ButtonHeight);
-                bReg.Margin = new Padding(0, SectionGap, 0, 0);
-                bReg.Parent = stack;
-            }
-
-            card.Controls.Add(stack);
-            TableLayoutPanel stage = CreateCenteredStage(card);
-
-            form.Controls.Clear();
-            form.Controls.Add(stage);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildAuthCodeLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // DOGRULAMA";
-            form.ClientSize = new Size(560, 360);
-            form.MinimumSize = new Size(500, 320);
-
-            Control? authKey = FindControl(form, "authKey");
-            Control? button1 = FindControl(form, "button1");
-
-            Panel header = CreateTopHeaderBar("DOGRULAMA // E-POSTA KODU", "GUVENLIK ONAYI");
-
-            int cardWidth = 380;
-            int innerWidth = cardWidth - (OuterPadding * 2);
-            Panel card = CreateCardPanel(cardWidth, 100);
-
-            FlowLayoutPanel stack = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(innerWidth, 0),
-                MaximumSize = new Size(innerWidth, 0),
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                BackColor = SurfacePrimary,
-                Padding = Padding.Empty
-            };
-            EnableDoubleBuffering(stack);
-
-            Label cardTitle = new Label
-            {
-                Text = "6 HANELI KODU GIRINIZ",
-                Font = MonoFont(12f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Size = new Size(innerWidth, 26),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            stack.Controls.Add(cardTitle);
-
-            if (authKey != null)
-            {
-                if (authKey is TextBox tb) tb.TextAlign = HorizontalAlignment.Center;
-                stack.Controls.Add(WrapInputControl(authKey, innerWidth));
-            }
-
-            if (button1 is Button bVerify)
-            {
-                StyleButton(bVerify, ButtonRole.Primary, "KODU DOGRULA", innerWidth, ButtonHeight);
-                bVerify.Margin = new Padding(0, SectionGap, 0, 0);
-                bVerify.Parent = stack;
-            }
-
-            card.Controls.Add(stack);
-            TableLayoutPanel stage = CreateCenteredStage(card);
-
-            form.Controls.Clear();
-            form.Controls.Add(stage);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildResetPasswordLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // SIFRE SIFIRLAMA";
-            form.ClientSize = new Size(920, 660);
-            form.MinimumSize = new Size(760, 600);
-
-            Control? rstEmail = FindControl(form, "rstEmail");
-            Control? btnResetPsw = FindControl(form, "btnResetPsw");
-            Control? txtCode = FindControl(form, "txtCode");
-            Control? btnCheckCode = FindControl(form, "btnCheckCode");
-            Control? txtNewPsw = FindControl(form, "txtNewPsw");
-            Control? txtNewPsw2 = FindControl(form, "txtNewPsw2");
-            Control? btnChangePsw = FindControl(form, "btnChangePsw");
-
-            Panel header = CreateTopHeaderBar("GUVENLIK // SIFRE SIFIRLAMA", "ADIMLI KURTARMA");
-
-            int cardWidth = 460;
-            int innerWidth = cardWidth - (OuterPadding * 2);
-            Panel card = CreateCardPanel(cardWidth, 100);
-
-            FlowLayoutPanel stack = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(innerWidth, 0),
-                MaximumSize = new Size(innerWidth, 0),
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                BackColor = SurfacePrimary,
-                Padding = Padding.Empty
-            };
-            EnableDoubleBuffering(stack);
-
-            Label cardTitle = new Label
-            {
-                Text = "SIFRE KURTARMA PROSEDURU",
-                Font = MonoFont(12.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Size = new Size(innerWidth, 28),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            stack.Controls.Add(cardTitle);
-
-            if (rstEmail != null)
-            {
-                Label lbl = CreateFieldLabel("KAYITLI E-POSTA");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(rstEmail, innerWidth));
-            }
-            if (btnResetPsw is Button bSend)
-            {
-                StyleButton(bSend, ButtonRole.Primary, "DOGRULAMA KODU GONDER", innerWidth, ButtonHeight);
-                bSend.Margin = new Padding(0, 0, 0, ControlGap);
-                bSend.Parent = stack;
-            }
-
-            if (txtCode != null)
-            {
-                stack.Controls.Add(WrapInputControl(txtCode, innerWidth));
-            }
-            if (btnCheckCode is Button bCheck)
-            {
-                StyleButton(bCheck, ButtonRole.Secondary, "KODU DOGRULA", innerWidth, ButtonHeight);
-                bCheck.Margin = new Padding(0, 0, 0, ControlGap);
-                bCheck.Parent = stack;
-            }
-
-            if (txtNewPsw != null)
-            {
-                stack.Controls.Add(WrapInputControl(txtNewPsw, innerWidth));
-            }
-            if (txtNewPsw2 != null)
-            {
-                stack.Controls.Add(WrapInputControl(txtNewPsw2, innerWidth));
-            }
-            if (btnChangePsw is Button bChange)
-            {
-                StyleButton(bChange, ButtonRole.Primary, "SIFREYI GUNCELLE", innerWidth, ButtonHeight);
-                bChange.Margin = new Padding(0, 4, 0, 0);
-                bChange.Parent = stack;
-            }
-
-            card.Controls.Add(stack);
-            TableLayoutPanel stage = CreateCenteredStage(card);
-
-            form.Controls.Clear();
-            form.Controls.Add(stage);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildAddProductLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // URUN EKLE";
-            form.ClientSize = new Size(920, 620);
-            form.MinimumSize = new Size(760, 540);
-
-            Control? foodName = FindControl(form, "foodName");
-            Control? foodPrice = FindControl(form, "foodPrice");
-            Control? type = FindControl(form, "type");
-            Control? textBox1 = FindControl(form, "textBox1");
-            Control? addPicture = FindControl(form, "addPicture");
-            Control? addProd = FindControl(form, "addProd");
-
-            Panel header = CreateTopHeaderBar("ENVANTER // YENI URUN EKLEME", "KATALOG YONETIMI");
-
-            int cardWidth = 460;
-            int innerWidth = cardWidth - (OuterPadding * 2);
-            Panel card = CreateCardPanel(cardWidth, 100);
-
-            FlowLayoutPanel stack = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                MinimumSize = new Size(innerWidth, 0),
-                MaximumSize = new Size(innerWidth, 0),
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                BackColor = SurfacePrimary,
-                Padding = Padding.Empty
-            };
-            EnableDoubleBuffering(stack);
-
-            Label cardTitle = new Label
-            {
-                Text = "URUN KAYIT FORMU",
-                Font = MonoFont(13f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Size = new Size(innerWidth, 28),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            stack.Controls.Add(cardTitle);
-
-            if (foodName != null)
-            {
-                Label lbl = CreateFieldLabel("URUN ADI");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(foodName, innerWidth));
-            }
-            if (foodPrice != null)
-            {
-                Label lbl = CreateFieldLabel("BIRIM FIYAT (TL)");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(foodPrice, innerWidth));
-            }
-            if (type != null)
-            {
-                Label lbl = CreateFieldLabel("KATEGORI");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(type, innerWidth));
-            }
-            if (textBox1 != null)
-            {
-                Label lbl = CreateFieldLabel("URUN KODU");
-                lbl.Width = innerWidth;
-                stack.Controls.Add(lbl);
-                stack.Controls.Add(WrapInputControl(textBox1, innerWidth));
-            }
-
-            Panel actionRow = new Panel
-            {
-                Size = new Size(innerWidth, ButtonHeight),
-                BackColor = Color.Transparent,
-                Margin = new Padding(0, SectionGap, 0, 0)
-            };
-            int halfWidth = (innerWidth - ControlGap) / 2;
-
-            if (addPicture is Button bPic)
-            {
-                StyleButton(bPic, ButtonRole.Secondary, "GORSEL SEC", halfWidth, ButtonHeight);
-                bPic.Location = new Point(0, 0);
-                bPic.Parent = actionRow;
-            }
-            if (addProd is Button bAdd)
-            {
-                StyleButton(bAdd, ButtonRole.Primary, "URUN EKLE", innerWidth - halfWidth - ControlGap, ButtonHeight);
-                bAdd.Location = new Point(halfWidth + ControlGap, 0);
-                bAdd.Parent = actionRow;
-            }
-            stack.Controls.Add(actionRow);
-
-            card.Controls.Add(stack);
-            TableLayoutPanel stage = CreateCenteredStage(card);
-
-            form.Controls.Clear();
-            form.Controls.Add(stage);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildHomeScreenLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // POS TERMINALI";
-            form.ClientSize = new Size(1460, 860);
-            form.MinimumSize = new Size(1180, 720);
-
-            Control? products = FindControl(form, "products");
-            Control? cart = FindControl(form, "cart");
-            Control? addProduct = FindControl(form, "addProduct");
-            Control? adminPanel = FindControl(form, "adminPanel");
-            Control? btnConfirmOrder = FindControl(form, "btnConfirmOrder");
-            Control? lblTotPrice = FindControl(form, "lblTotPrice");
-            Control? label1 = FindControl(form, "label1");
-            Control? lblUser = FindControl(form, "lblUser");
-            Control? tableNo = FindControl(form, "tableNo");
-            Control? getAll = FindControl(form, "getAll");
-            Control? getFoods = FindControl(form, "getFoods");
-            Control? getDeserts = FindControl(form, "getDeserts");
-            Control? getBvg = FindControl(form, "getBvg");
-
-            Panel header = CreateTopHeaderBar("POS TERMINALI // SIPARIS & KASA", "", lblUser);
-
-            // Outer symmetric workspace container (24px outer padding)
-            Panel workspace = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                Padding = new Padding(OuterPadding)
-            };
-            EnableDoubleBuffering(workspace);
-
-            // Split grid: Left (Catalog) + Spacer (20px) + Right (Cart & Checkout, 424px)
-            TableLayoutPanel mainGrid = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                ColumnCount = 3,
-                RowCount = 1,
-                Margin = Padding.Empty
-            };
-            EnableDoubleBuffering(mainGrid);
-            mainGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            mainGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, SectionGap));
-            mainGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 444f));
-            mainGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-            // -----------------------------------------------------------------
-            // LEFT COLUMN: Category Filter Bar + Product Catalog Grid
-            // -----------------------------------------------------------------
-            TableLayoutPanel leftCol = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                ColumnCount = 1,
-                RowCount = 3,
-                Margin = Padding.Empty
-            };
-            EnableDoubleBuffering(leftCol);
-            leftCol.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            leftCol.RowStyles.Add(new RowStyle(SizeType.Absolute, 66f));
-            leftCol.RowStyles.Add(new RowStyle(SizeType.Absolute, ControlGap));
-            leftCol.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-            Panel filterBar = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(ControlGap)
-            };
-            AttachSharpBorder(filterBar, BorderStandard, 1);
-
-            TableLayoutPanel filterRow = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                ColumnCount = 4,
-                RowCount = 1,
-                BackColor = SurfacePrimary,
-                Margin = Padding.Empty
-            };
-            for (int i = 0; i < 4; i++)
-                filterRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25f));
-            filterRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-            Button?[] filterButtons = new Button?[]
-            {
-                getAll as Button,
-                getFoods as Button,
-                getDeserts as Button,
-                getBvg as Button
-            };
-            string[] filterTitles = { "HEPSI", "YEMEKLER", "TATLILAR", "ICECEKLER" };
-
-            for (int i = 0; i < filterButtons.Length; i++)
-            {
-                Button? btn = filterButtons[i];
-                if (btn == null) continue;
-
-                StyleButton(btn, ButtonRole.Filter, filterTitles[i], 140, ButtonHeight);
-                btn.Dock = DockStyle.Fill;
-                btn.Margin = new Padding(i == 0 ? 0 : 6, 0, i == 3 ? 0 : 6, 0);
-                btn.Parent = null;
-                filterRow.Controls.Add(btn, i, 0);
-
-                // Visual active filter indicator (non-destructive)
-                btn.Click += (s, e) => SetActiveFilterButton(filterButtons, btn);
-            }
-            SetActiveFilterButton(filterButtons, getAll as Button);
-
-            filterBar.Controls.Add(filterRow);
-            leftCol.Controls.Add(filterBar, 0, 0);
-
-            Panel catalogHost = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(ControlGap)
-            };
-            AttachSharpBorder(catalogHost, BorderStandard, 1);
-
-            if (products is FlowLayoutPanel flpProducts)
-            {
-                flpProducts.BackColor = SurfacePrimary;
-                flpProducts.Dock = DockStyle.Fill;
-                flpProducts.AutoScroll = true;
-                flpProducts.Padding = new Padding(4);
-                flpProducts.Parent = catalogHost;
-                EnableDoubleBuffering(flpProducts);
-            }
-            leftCol.Controls.Add(catalogHost, 0, 2);
-
-            // -----------------------------------------------------------------
-            // RIGHT COLUMN: Active Cart + Checkout + Admin Tools
-            // -----------------------------------------------------------------
-            Panel rightCard = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(16)
-            };
-            AttachSharpBorder(rightCard, BorderStandard, 1);
-
-            TableLayoutPanel rightStack = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                ColumnCount = 1,
-                RowCount = 4,
-                Margin = Padding.Empty
-            };
-            EnableDoubleBuffering(rightStack);
-            rightStack.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            rightStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f)); // Cart Title
-            rightStack.RowStyles.Add(new RowStyle(SizeType.Percent, 100f)); // Cart items
-            rightStack.RowStyles.Add(new RowStyle(SizeType.Absolute, 128f)); // Table + Total + Confirm
-            rightStack.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // Admin buttons
-
-            Label cartTitle = new Label
-            {
-                Text = "AKTIF SIPARIS SEPETI",
-                Font = MonoFont(10.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            rightStack.Controls.Add(cartTitle, 0, 0);
-
-            Panel cartBorderHost = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                Padding = new Padding(6),
-                Margin = new Padding(0, 6, 0, ControlGap)
-            };
-            AttachSharpBorder(cartBorderHost, BorderStandard, 1);
-
-            if (cart is FlowLayoutPanel flpCart)
-            {
-                flpCart.BackColor = CanvasBg;
-                flpCart.Dock = DockStyle.Fill;
-                flpCart.AutoScroll = true;
-                flpCart.FlowDirection = FlowDirection.TopDown;
-                flpCart.WrapContents = false;
-                flpCart.Parent = cartBorderHost;
-                EnableDoubleBuffering(flpCart);
-            }
-            rightStack.Controls.Add(cartBorderHost, 0, 1);
-
-            // Checkout block
-            Panel checkoutPanel = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceSecondary,
-                Padding = new Padding(ControlGap),
-                Margin = new Padding(0, 0, 0, ControlGap)
-            };
-            AttachSharpBorder(checkoutPanel, BorderAccent, 1);
-
-            TableLayoutPanel checkoutGrid = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfaceSecondary,
-                ColumnCount = 2,
-                RowCount = 3,
-                Margin = Padding.Empty
-            };
-            checkoutGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108f));
-            checkoutGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            checkoutGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 18f));
-            checkoutGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 42f));
-            checkoutGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, ButtonHeight));
-
-            Label lblMasa = new Label
-            {
-                Text = "MASA NO",
-                Font = MonoFont(8.5f, FontStyle.Bold),
-                ForeColor = TextSecondary,
-                Dock = DockStyle.Fill,
-                TextAlign = ContentAlignment.BottomLeft
-            };
-            checkoutGrid.Controls.Add(lblMasa, 0, 0);
-
-            if (tableNo != null)
-            {
-                Panel tableWrap = WrapInputControl(tableNo, 96);
-                tableWrap.Margin = new Padding(0, 2, 0, 0);
-                checkoutGrid.Controls.Add(tableWrap, 0, 1);
-            }
-
-            if (label1 is Label lblTutarCaption)
-            {
-                lblTutarCaption.AutoSize = false;
-                lblTutarCaption.Text = "TOPLAM TUTAR";
-                lblTutarCaption.Font = MonoFont(8.5f, FontStyle.Bold);
-                lblTutarCaption.ForeColor = TextSecondary;
-                lblTutarCaption.BackColor = Color.Transparent;
-                lblTutarCaption.TextAlign = ContentAlignment.BottomRight;
-                lblTutarCaption.Dock = DockStyle.Fill;
-                lblTutarCaption.Parent = null;
-                checkoutGrid.Controls.Add(lblTutarCaption, 1, 0);
-            }
-
-            if (lblTotPrice is Label lblPrice)
-            {
-                lblPrice.AutoSize = false;
-                lblPrice.Font = MonoFont(14.5f, FontStyle.Bold);
-                lblPrice.ForeColor = TextPrimary;
-                lblPrice.BackColor = Color.Transparent;
-                lblPrice.TextAlign = ContentAlignment.MiddleRight;
-                lblPrice.Dock = DockStyle.Fill;
-                lblPrice.Parent = null;
-                checkoutGrid.Controls.Add(lblPrice, 1, 1);
-            }
-
-            if (btnConfirmOrder is Button bConfirm)
-            {
-                StyleButton(bConfirm, ButtonRole.Primary, "SIPARISI GONDER", 364, ButtonHeight);
-                bConfirm.Dock = DockStyle.Fill;
-                bConfirm.Margin = Padding.Empty;
-                bConfirm.Parent = null;
-                checkoutGrid.Controls.Add(bConfirm, 0, 2);
-                checkoutGrid.SetColumnSpan(bConfirm, 2);
-            }
-
-            checkoutPanel.Controls.Add(checkoutGrid);
-            rightStack.Controls.Add(checkoutPanel, 0, 2);
-
-            // Admin buttons bar (collapses cleanly when hidden for non-admin roles)
-            TableLayoutPanel adminRow = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                AutoSize = true,
-                ColumnCount = 2,
-                RowCount = 1,
-                BackColor = SurfacePrimary,
-                Margin = Padding.Empty
-            };
-            adminRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            adminRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
-            adminRow.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-            void SyncAdminRowVisibility()
-            {
-                bool anyVisible = (addProduct?.Visible ?? false) || (adminPanel?.Visible ?? false);
-                adminRow.Visible = anyVisible;
-                checkoutPanel.Margin = new Padding(0, 0, 0, anyVisible ? ControlGap : 0);
-            }
-
-            if (addProduct is Button bAddProd)
-            {
-                StyleButton(bAddProd, ButtonRole.Secondary, "URUN EKLE", 180, ButtonHeight);
-                bAddProd.Dock = DockStyle.Fill;
-                bAddProd.Margin = new Padding(0, 0, 6, 0);
-                bAddProd.Parent = null;
-                bAddProd.VisibleChanged += (s, e) => SyncAdminRowVisibility();
-                adminRow.Controls.Add(bAddProd, 0, 0);
-            }
-            if (adminPanel is Button bAdmin)
-            {
-                StyleButton(bAdmin, ButtonRole.Secondary, "YONETIM PANELI", 180, ButtonHeight);
-                bAdmin.Dock = DockStyle.Fill;
-                bAdmin.Margin = new Padding(6, 0, 0, 0);
-                bAdmin.Parent = null;
-                bAdmin.VisibleChanged += (s, e) => SyncAdminRowVisibility();
-                adminRow.Controls.Add(bAdmin, 1, 0);
-            }
-            SyncAdminRowVisibility();
-            rightStack.Controls.Add(adminRow, 0, 3);
-
-            rightCard.Controls.Add(rightStack);
-
-            mainGrid.Controls.Add(leftCol, 0, 0);
-            mainGrid.Controls.Add(rightCard, 2, 0);
-
-            workspace.Controls.Add(mainGrid);
-
-            form.Controls.Clear();
-            form.Controls.Add(workspace);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildAdminPanelLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // YONETIM PANELI";
-            form.ClientSize = new Size(1280, 760);
-            form.MinimumSize = new Size(980, 620);
-
-            Control? salesDetails = FindControl(form, "salesDetails");
-            Control? refreshData = FindControl(form, "refreshData");
-            Control? totalRevenueLabel = FindControl(form, "totalRevenueLabel");
-            Control? addUser = FindControl(form, "addUser");
-
-            Panel header = CreateTopHeaderBar("YONETIM PANELI // SATIS & RAPORLAMA", "YETKILI ERISIM");
-
-            Panel workspace = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                Padding = new Padding(OuterPadding)
-            };
-            EnableDoubleBuffering(workspace);
-
-            TableLayoutPanel layout = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                ColumnCount = 1,
-                RowCount = 3,
-                Margin = Padding.Empty
-            };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 72f));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, SectionGap));
-            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-
-            Panel topBar = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(16)
-            };
-            AttachSharpBorder(topBar, BorderStandard, 1);
-
-            if (totalRevenueLabel is Label lblRev)
-            {
-                lblRev.AutoSize = false;
-                lblRev.Font = MonoFont(13.5f, FontStyle.Bold);
-                lblRev.ForeColor = TextPrimary;
-                lblRev.BackColor = Color.Transparent;
-                lblRev.Dock = DockStyle.Left;
-                lblRev.Width = 520;
-                lblRev.TextAlign = ContentAlignment.MiddleLeft;
-                lblRev.Parent = topBar;
-            }
-
-            FlowLayoutPanel rightActions = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Right,
-                AutoSize = true,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                BackColor = Color.Transparent,
-                Padding = Padding.Empty
-            };
-            if (refreshData is Button bRefresh)
-            {
-                StyleButton(bRefresh, ButtonRole.Secondary, "VERILERI YENILE", 180, ButtonHeight);
-                bRefresh.Margin = new Padding(0, 0, ControlGap, 0);
-                bRefresh.Parent = rightActions;
-            }
-            if (addUser is Button bAddUser)
-            {
-                StyleButton(bAddUser, ButtonRole.Primary, "KULLANICI EKLE", 180, ButtonHeight);
-                bAddUser.Margin = Padding.Empty;
-                bAddUser.Parent = rightActions;
-            }
-            topBar.Controls.Add(rightActions);
-            layout.Controls.Add(topBar, 0, 0);
-
-            Panel gridHost = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(1)
-            };
-            AttachSharpBorder(gridHost, BorderStandard, 1);
-
-            if (salesDetails is DataGridView dgv)
-            {
-                StyleDataGridView(dgv);
-                dgv.Dock = DockStyle.Fill;
-                dgv.Parent = gridHost;
-            }
-            layout.Controls.Add(gridHost, 0, 2);
-
-            workspace.Controls.Add(layout);
-
-            form.Controls.Clear();
-            form.Controls.Add(workspace);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildKitchenFormLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // MUTFAK EKRANI";
-            form.ClientSize = new Size(1280, 760);
-            form.MinimumSize = new Size(920, 600);
-
-            Control? flowKitchen = FindControl(form, "flowKitchen");
-            Panel header = CreateTopHeaderBar("MUTFAK EKRANI // HAZIRLIK KUYRUGU", "CANLI AKIS");
-
-            Panel workspace = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                Padding = new Padding(OuterPadding)
-            };
-            EnableDoubleBuffering(workspace);
-
-            Panel container = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(16)
-            };
-            AttachSharpBorder(container, BorderStandard, 1);
-
-            Label lblSection = new Label
-            {
-                Text = "AKTIF MUTFAK KALEMLERI",
-                Font = MonoFont(10.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Dock = DockStyle.Top,
-                Height = 32,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-
-            if (flowKitchen is FlowLayoutPanel flp)
-            {
-                flp.BackColor = CanvasBg;
-                flp.Dock = DockStyle.Fill;
-                flp.AutoScroll = true;
-                flp.Padding = new Padding(ControlGap);
-                flp.Parent = container;
-                EnableDoubleBuffering(flp);
-            }
-
-            container.Controls.Add(lblSection);
-            workspace.Controls.Add(container);
-
-            form.Controls.Clear();
-            form.Controls.Add(workspace);
-            form.Controls.Add(header);
-        }
-
-        private static void BuildWaiterFormLayout(Form form)
-        {
-            form.Text = "RESTORAN SISTEMI // GARSON TERMINALI";
-            form.ClientSize = new Size(1280, 760);
-            form.MinimumSize = new Size(920, 600);
-
-            Control? flwActiveOrders = FindControl(form, "flwActiveOrders");
-            Panel header = CreateTopHeaderBar("GARSON TERMINALI // AKTIF SERVISLER", "SERVIS TAKIP");
-
-            Panel workspace = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = CanvasBg,
-                Padding = new Padding(OuterPadding)
-            };
-            EnableDoubleBuffering(workspace);
-
-            Panel container = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = SurfacePrimary,
-                Padding = new Padding(16)
-            };
-            AttachSharpBorder(container, BorderStandard, 1);
-
-            Label lblSection = new Label
-            {
-                Text = "BEKLEYEN & AKTIF SIPARISLER",
-                Font = MonoFont(10.5f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Dock = DockStyle.Top,
-                Height = 32,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-
-            if (flwActiveOrders is FlowLayoutPanel flp)
-            {
-                flp.BackColor = CanvasBg;
-                flp.Dock = DockStyle.Fill;
-                flp.AutoScroll = true;
-                flp.Padding = new Padding(ControlGap);
-                flp.Parent = container;
-                EnableDoubleBuffering(flp);
-            }
-
-            container.Controls.Add(lblSection);
-            workspace.Controls.Add(container);
-
-            form.Controls.Clear();
-            form.Controls.Add(workspace);
-            form.Controls.Add(header);
-        }
-
-        // =====================================================================
-        // 7. USER CONTROLS (ProductCard, userCart, KitchenOrderTracker)
-        // =====================================================================
-
-        private static void ApplyProductCard(ProductCard card)
-        {
-            card.SuspendLayout();
-            card.Size = new Size(228, 296);
-            card.BackColor = SurfaceSecondary;
-            card.ForeColor = TextPrimary;
-            AttachSharpBorder(card, BorderStandard, 1);
-
-            Control? pic = FindControl(card, "productPicture");
-            Control? lblName = FindControl(card, "lblName");
-            Control? lblPrice = FindControl(card, "lblPrice");
-            Control? btnAdd = FindControl(card, "btnAdd");
-
-            if (pic is PictureBox pb)
-            {
-                pb.Location = new Point(12, 12);
-                pb.Size = new Size(204, 134);
-                pb.BackColor = CanvasBg;
-                pb.SizeMode = PictureBoxSizeMode.Zoom;
-                AttachSharpBorder(pb, BorderStandard, 1);
-            }
-
-            if (lblName is Label nameLbl)
-            {
-                nameLbl.AutoSize = false;
-                nameLbl.Location = new Point(12, 154);
-                nameLbl.Size = new Size(204, 46);
-                nameLbl.Font = SansFont(10.5f, FontStyle.Bold);
-                nameLbl.ForeColor = TextPrimary;
-                nameLbl.BackColor = Color.Transparent;
-                nameLbl.TextAlign = ContentAlignment.MiddleCenter;
-            }
-
-            if (lblPrice is Label priceLbl)
-            {
-                priceLbl.AutoSize = false;
-                priceLbl.Location = new Point(12, 204);
-                priceLbl.Size = new Size(204, 30);
-                priceLbl.Font = MonoFont(12.5f, FontStyle.Bold);
-                priceLbl.ForeColor = TextPrimary;
-                priceLbl.BackColor = SurfaceHeader;
-                priceLbl.TextAlign = ContentAlignment.MiddleCenter;
-                AttachSharpBorder(priceLbl, BorderStandard, 1);
-            }
-
-            if (btnAdd is Button bAdd)
-            {
-                StyleButton(bAdd, ButtonRole.Primary, "SEPETE EKLE", 204, ButtonHeight);
-                bAdd.Location = new Point(12, 244);
-            }
-
-            card.ResumeLayout(true);
-        }
-
-        private static void ApplyUserCart(userCart item)
-        {
-            item.SuspendLayout();
-            item.Size = new Size(376, 72);
-            item.BackColor = SurfaceSecondary;
-            item.ForeColor = TextPrimary;
-            AttachSharpBorder(item, BorderStandard, 1);
-
-            Control? pic = FindControl(item, "pictureShow");
-            Control? lblName = FindControl(item, "lblName");
-            Control? btnPlus = FindControl(item, "btnPlus");
-            Control? btnMinus = FindControl(item, "btnMinus");
-            Control? lblQty = FindControl(item, "lblQuantitiy");
-            Control? lblPrice = FindControl(item, "lblPrice");
-
-            if (pic is PictureBox pb)
-            {
-                pb.Location = new Point(10, 12);
-                pb.Size = new Size(48, 48);
-                pb.BackColor = CanvasBg;
-                pb.SizeMode = PictureBoxSizeMode.Zoom;
-                pb.Anchor = AnchorStyles.Top | AnchorStyles.Left;
-            }
-
-            if (lblName is Label nameLbl)
-            {
-                nameLbl.AutoSize = false;
-                nameLbl.Location = new Point(66, 8);
-                nameLbl.Size = new Size(116, 56);
-                nameLbl.Font = SansFont(9.5f, FontStyle.Bold);
-                nameLbl.ForeColor = TextPrimary;
-                nameLbl.BackColor = Color.Transparent;
-                nameLbl.TextAlign = ContentAlignment.MiddleLeft;
-                nameLbl.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            }
-
-            // Right-aligned cluster: [-] [Qty] [+] [Price]
-            if (btnMinus is Button bMinus)
-            {
-                StyleButton(bMinus, ButtonRole.Secondary, "-", SmallButtonHeight, SmallButtonHeight);
-                bMinus.Location = new Point(188, 20);
-                bMinus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            if (lblQty is Label qtyLbl)
-            {
-                qtyLbl.AutoSize = false;
-                qtyLbl.Location = new Point(222, 20);
-                qtyLbl.Size = new Size(30, SmallButtonHeight);
-                qtyLbl.Font = MonoFont(9.5f, FontStyle.Bold);
-                qtyLbl.ForeColor = TextPrimary;
-                qtyLbl.BackColor = Color.Transparent;
-                qtyLbl.TextAlign = ContentAlignment.MiddleCenter;
-                qtyLbl.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            if (btnPlus is Button bPlus)
-            {
-                StyleButton(bPlus, ButtonRole.Secondary, "+", SmallButtonHeight, SmallButtonHeight);
-                bPlus.Location = new Point(254, 20);
-                bPlus.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            if (lblPrice is Label priceLbl)
-            {
-                priceLbl.AutoSize = false;
-                priceLbl.Location = new Point(290, 20);
-                priceLbl.Size = new Size(78, SmallButtonHeight);
-                priceLbl.Font = MonoFont(9f, FontStyle.Bold);
-                priceLbl.ForeColor = AccentPrimary;
-                priceLbl.BackColor = Color.Transparent;
-                priceLbl.TextAlign = ContentAlignment.MiddleRight;
-                priceLbl.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            item.ResumeLayout(true);
-        }
-
-        private static void ApplyKitchenOrderTracker(KitchenOrderTracker tracker)
-        {
-            tracker.SuspendLayout();
-            tracker.Size = new Size(640, 168);
-            tracker.BackColor = SurfaceSecondary;
-            tracker.ForeColor = TextPrimary;
-
-            tracker.Paint += (s, e) =>
-            {
-                using Pen borderPen = new Pen(BorderStandard, 1f);
-                e.Graphics.DrawRectangle(borderPen, 0, 0, tracker.Width - 1, tracker.Height - 1);
-                using SolidBrush statusBrush = new SolidBrush(SemanticWarning);
-                e.Graphics.FillRectangle(statusBrush, 0, 0, 4, tracker.Height);
-            };
-
-            Control? orderNumber = FindControl(tracker, "orderNumber");
-            Control? orderDetails = FindControl(tracker, "orderDetails");
-            Control? accept = FindControl(tracker, "accept");
-            Control? reject = FindControl(tracker, "reject");
-
-            if (orderNumber is Label lblNum)
-            {
-                lblNum.AutoSize = false;
-                lblNum.Location = new Point(20, 16);
-                lblNum.Size = new Size(420, 32);
-                lblNum.Font = MonoFont(13f, FontStyle.Bold);
-                lblNum.ForeColor = TextPrimary;
-                lblNum.BackColor = Color.Transparent;
-                lblNum.TextAlign = ContentAlignment.MiddleLeft;
-                lblNum.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            }
-
-            if (orderDetails is Label lblDet)
-            {
-                lblDet.AutoSize = false;
-                lblDet.Location = new Point(20, 56);
-                lblDet.Size = new Size(420, 96);
-                lblDet.Font = SansFont(10.5f, FontStyle.Regular);
-                lblDet.ForeColor = TextSecondary;
-                lblDet.BackColor = Color.Transparent;
-                lblDet.TextAlign = ContentAlignment.TopLeft;
-                lblDet.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            }
-
-            if (accept is Button bAcc)
-            {
-                StyleButton(bAcc, ButtonRole.Success, "KABUL ET", 168, ButtonHeight);
-                bAcc.Location = new Point(452, 36);
-                bAcc.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            if (reject is Button bRej)
-            {
-                StyleButton(bRej, ButtonRole.Danger, "REDDET", 168, ButtonHeight);
-                bRej.Location = new Point(452, 92);
-                bRej.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            }
-
-            tracker.ResumeLayout(true);
-        }
-
-        // =====================================================================
-        // 8. CONTROL STYLING ENGINE (Buttons, Inputs, DataGridView, Borders)
-        // =====================================================================
-
-        public static void StyleButton(Button btn, ButtonRole role, string? text = null, int? width = null, int? height = null)
-        {
-            if (text != null) btn.Text = text.ToUpperInvariant();
-            if (width.HasValue && height.HasValue) btn.Size = new Size(width.Value, height.Value);
-            else if (height.HasValue) btn.Height = height.Value;
-
+            btn.Height = height;
             btn.FlatStyle = FlatStyle.Flat;
             btn.UseVisualStyleBackColor = false;
             btn.Cursor = Cursors.Hand;
-            btn.Font = MonoFont(9.5f, FontStyle.Bold);
+            btn.Font = MonoFont(height <= SmallButtonHeight ? 9f : 10f, FontStyle.Bold);
             btn.ForeColor = TextPrimary;
+            btn.TextAlign = ContentAlignment.MiddleCenter;
 
             switch (role)
             {
                 case ButtonRole.Primary:
                     btn.BackColor = AccentPrimary;
                     btn.FlatAppearance.BorderSize = 2;
-                    btn.FlatAppearance.BorderColor = AccentPrimary;
-                    btn.FlatAppearance.MouseOverBackColor = AccentPrimaryHover;
-                    btn.FlatAppearance.MouseDownBackColor = AccentPrimaryHover;
+                    btn.FlatAppearance.BorderColor = AccentHover;
+                    btn.FlatAppearance.MouseOverBackColor = AccentHover;
+                    btn.FlatAppearance.MouseDownBackColor = StatusDanger;
                     break;
-
                 case ButtonRole.Success:
-                    btn.BackColor = SemanticSuccess;
-                    btn.FlatAppearance.BorderSize = 1;
-                    btn.FlatAppearance.BorderColor = SemanticSuccess;
-                    btn.FlatAppearance.MouseOverBackColor = SemanticSuccessHover;
-                    btn.FlatAppearance.MouseDownBackColor = SemanticSuccessHover;
+                    btn.BackColor = StatusSuccess;
+                    btn.FlatAppearance.BorderSize = 2;
+                    btn.FlatAppearance.BorderColor = StatusSuccessHover;
+                    btn.FlatAppearance.MouseOverBackColor = StatusSuccessHover;
+                    btn.FlatAppearance.MouseDownBackColor = StatusSuccess;
                     break;
-
+                case ButtonRole.Warning:
+                    btn.BackColor = StatusWarning;
+                    btn.FlatAppearance.BorderSize = 1;
+                    btn.FlatAppearance.BorderColor = BorderStrong;
+                    btn.FlatAppearance.MouseOverBackColor = StatusWarningHover;
+                    btn.FlatAppearance.MouseDownBackColor = StatusWarning;
+                    break;
                 case ButtonRole.Danger:
-                    btn.BackColor = SemanticDanger;
+                    btn.BackColor = StatusDanger;
                     btn.FlatAppearance.BorderSize = 1;
-                    btn.FlatAppearance.BorderColor = SemanticDanger;
-                    btn.FlatAppearance.MouseOverBackColor = SemanticDangerHover;
-                    btn.FlatAppearance.MouseDownBackColor = SemanticDangerHover;
+                    btn.FlatAppearance.BorderColor = StatusDanger;
+                    btn.FlatAppearance.MouseOverBackColor = StatusDangerHover;
+                    btn.FlatAppearance.MouseDownBackColor = StatusDanger;
                     break;
-
-                case ButtonRole.Filter:
                 case ButtonRole.Secondary:
                 default:
-                    btn.BackColor = SurfaceSecondary;
+                    btn.BackColor = InputBg;
                     btn.FlatAppearance.BorderSize = 1;
-                    btn.FlatAppearance.BorderColor = BorderAccent;
-                    btn.FlatAppearance.MouseOverBackColor = SurfaceHeader;
-                    btn.FlatAppearance.MouseDownBackColor = SurfaceHeader;
+                    btn.FlatAppearance.BorderColor = BorderStrong;
+                    btn.FlatAppearance.MouseOverBackColor = HeaderBg;
+                    btn.FlatAppearance.MouseDownBackColor = SurfaceBg;
                     break;
-            }
-        }
-
-        private static void SetActiveFilterButton(Button?[] allButtons, Button? active)
-        {
-            foreach (Button? btn in allButtons)
-            {
-                if (btn == null) continue;
-                bool isActive = ReferenceEquals(btn, active);
-                btn.BackColor = isActive ? AccentPrimary : SurfaceSecondary;
-                btn.FlatAppearance.BorderSize = isActive ? 2 : 1;
-                btn.FlatAppearance.BorderColor = isActive ? AccentPrimary : BorderAccent;
-                btn.FlatAppearance.MouseOverBackColor = isActive ? AccentPrimaryHover : SurfaceHeader;
             }
         }
 
         /// <summary>
-        /// Hosts a TextBox, ComboBox, or NumericUpDown inside a crisp 36px industrial frame
-        /// that switches border color to #D9381E on focus and mirrors Visible state automatically.
+        /// Mevcut TextBox / ComboBox / NumericUpDown nesnesini silmeden 36px standart yükseklikte
+        /// odak vurgulu (#D9381E) endüstriyel bir çerçeve içine sarar; Visible değişikliklerini senkronlar.
         /// </summary>
-        private static Panel WrapInputControl(Control input, int width)
+        private static Panel WrapInputControl(Control inputControl, int width)
         {
-            Panel host = new Panel
+            Panel wrapper = new Panel
             {
+                Name = "_ibWrap_" + inputControl.Name,
                 Size = new Size(width, InputHeight),
-                BackColor = SurfaceSecondary,
-                Margin = new Padding(0, 0, 0, ControlGap),
-                Visible = input.Visible
+                BackColor = InputBg,
+                Margin = Padding.Empty,
+                Visible = inputControl.Visible
             };
-            EnableDoubleBuffering(host);
+            EnableDoubleBuffering(wrapper);
 
-            bool isFocused = false;
-            host.Paint += (s, e) =>
+            bool focused = false;
+            wrapper.Paint += (s, e) =>
             {
-                Color borderColor = isFocused ? AccentPrimary : BorderStandard;
-                int thickness = isFocused ? 2 : 1;
-                using Pen pen = new Pen(borderColor, thickness);
-                if (thickness == 1)
+                e.Graphics.SmoothingMode = SmoothingMode.None;
+                Color border = focused ? AccentPrimary : BorderSubtle;
+                int thickness = focused ? 2 : 1;
+                using (Pen p = new Pen(border, thickness))
                 {
-                    e.Graphics.DrawRectangle(pen, 0, 0, host.Width - 1, host.Height - 1);
-                }
-                else
-                {
-                    e.Graphics.DrawRectangle(pen, 1, 1, host.Width - 2, host.Height - 2);
+                    if (thickness == 1)
+                    {
+                        e.Graphics.DrawRectangle(p, 0, 0, wrapper.Width - 1, wrapper.Height - 1);
+                    }
+                    else
+                    {
+                        e.Graphics.DrawRectangle(p, 1, 1, wrapper.Width - 2, wrapper.Height - 2);
+                    }
                 }
             };
 
-            input.VisibleChanged += (s, e) => host.Visible = input.Visible;
-            input.Enter += (s, e) => { isFocused = true; host.Invalidate(); };
-            input.Leave += (s, e) => { isFocused = false; host.Invalidate(); };
+            inputControl.Enter += (s, e) => { focused = true; wrapper.Invalidate(); };
+            inputControl.Leave += (s, e) => { focused = false; wrapper.Invalidate(); };
+            inputControl.VisibleChanged += (s, e) => { wrapper.Visible = inputControl.Visible; };
+            wrapper.Click += (s, e) => inputControl.Focus();
 
-            if (input is TextBox tb)
+            if (inputControl is TextBox tb)
             {
                 tb.BorderStyle = BorderStyle.None;
-                tb.BackColor = SurfaceSecondary;
+                tb.BackColor = InputBg;
                 tb.ForeColor = TextPrimary;
-                tb.Font = SansFont(10.5f, FontStyle.Regular);
-                tb.Parent = host;
-                tb.Width = width - 20;
-                tb.Location = new Point(10, Math.Max(4, (InputHeight - tb.PreferredHeight) / 2));
+                tb.Font = UiFont(10.5f);
+                tb.Dock = DockStyle.None;
                 tb.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+                int y = Math.Max(4, (InputHeight - tb.PreferredHeight) / 2);
+                tb.Location = new Point(10, y);
+                tb.Width = Math.Max(40, width - 20);
+                wrapper.Resize += (s, e) =>
+                {
+                    tb.Width = Math.Max(40, wrapper.Width - 20);
+                    tb.Top = Math.Max(4, (wrapper.Height - tb.Height) / 2);
+                };
             }
-            else if (input is ComboBox cb)
+            else if (inputControl is ComboBox cb)
             {
                 cb.FlatStyle = FlatStyle.Flat;
-                cb.BackColor = SurfaceSecondary;
+                cb.BackColor = InputBg;
                 cb.ForeColor = TextPrimary;
-                cb.Font = SansFont(10.5f, FontStyle.Regular);
-                cb.Parent = host;
-                cb.Width = width - 8;
-                cb.Location = new Point(4, Math.Max(3, (InputHeight - cb.Height) / 2));
+                cb.Font = UiFont(10.5f);
+                cb.Dock = DockStyle.None;
                 cb.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+                cb.Width = Math.Max(40, width - 12);
+                int y = Math.Max(3, (InputHeight - cb.Height) / 2);
+                cb.Location = new Point(6, y);
+                wrapper.Resize += (s, e) =>
+                {
+                    cb.Width = Math.Max(40, wrapper.Width - 12);
+                    cb.Top = Math.Max(3, (wrapper.Height - cb.Height) / 2);
+                };
             }
-            else if (input is NumericUpDown num)
+            else if (inputControl is NumericUpDown nud)
             {
-                num.BorderStyle = BorderStyle.None;
-                num.BackColor = SurfaceSecondary;
-                num.ForeColor = TextPrimary;
-                num.Font = MonoFont(11f, FontStyle.Bold);
-                num.TextAlign = HorizontalAlignment.Center;
-                num.Parent = host;
-                num.Width = width - 12;
-                num.Location = new Point(6, Math.Max(4, (InputHeight - num.Height) / 2));
-                num.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            }
-            else
-            {
-                input.BackColor = SurfaceSecondary;
-                input.ForeColor = TextPrimary;
-                input.Parent = host;
-                input.Location = new Point(6, 4);
-                input.Width = width - 12;
+                nud.BorderStyle = BorderStyle.None;
+                nud.BackColor = InputBg;
+                nud.ForeColor = TextPrimary;
+                nud.Font = MonoFont(11f, FontStyle.Bold);
+                nud.TextAlign = HorizontalAlignment.Center;
+                nud.Dock = DockStyle.None;
+                nud.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+                nud.Width = Math.Max(40, width - 12);
+                int y = Math.Max(4, (InputHeight - nud.Height) / 2);
+                nud.Location = new Point(6, y);
+                wrapper.Resize += (s, e) =>
+                {
+                    nud.Width = Math.Max(40, wrapper.Width - 12);
+                    nud.Top = Math.Max(4, (wrapper.Height - nud.Height) / 2);
+                };
             }
 
-            return host;
+            wrapper.Controls.Add(inputControl);
+            return wrapper;
         }
 
-        public static void StyleDataGridView(DataGridView dgv)
+        private static Label CreateFieldLabel(string text, int width)
+        {
+            return new Label
+            {
+                AutoSize = false,
+                Width = width,
+                Height = 18,
+                Text = Upper(text),
+                Font = MonoFont(8.5f, FontStyle.Bold),
+                ForeColor = TextSecondary,
+                BackColor = Color.Transparent,
+                TextAlign = ContentAlignment.BottomLeft,
+                Margin = new Padding(0, 0, 0, 4)
+            };
+        }
+
+        private static Label CreateSectionTitle(string text, int width)
+        {
+            return new Label
+            {
+                AutoSize = false,
+                Width = width,
+                Height = 26,
+                Text = Upper(text),
+                Font = MonoFont(12f, FontStyle.Bold),
+                ForeColor = TextPrimary,
+                BackColor = Color.Transparent,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+        }
+
+        private static Label CreateSectionSubtitle(string text, int width)
+        {
+            return new Label
+            {
+                AutoSize = false,
+                Width = width,
+                Height = 20,
+                Text = Upper(text),
+                Font = UiFont(9f, FontStyle.Regular),
+                ForeColor = TextSecondary,
+                BackColor = Color.Transparent,
+                TextAlign = ContentAlignment.TopLeft
+            };
+        }
+
+        private static Panel CreateDivider(int width, Color? color = null)
+        {
+            return new Panel
+            {
+                Width = width,
+                Height = 1,
+                BackColor = color ?? BorderSubtle,
+                Margin = Padding.Empty
+            };
+        }
+
+        private static void StyleDataGridView(DataGridView dgv)
         {
             EnableDoubleBuffering(dgv);
             dgv.EnableHeadersVisualStyles = false;
+            dgv.BackgroundColor = CanvasBg;
             dgv.BorderStyle = BorderStyle.FixedSingle;
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.Single;
             dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.Single;
-            dgv.GridColor = BorderStandard;
-            dgv.BackgroundColor = SurfacePrimary;
-
+            dgv.GridColor = BorderSubtle;
             dgv.RowHeadersVisible = false;
             dgv.AllowUserToAddRows = false;
             dgv.AllowUserToDeleteRows = false;
             dgv.AllowUserToResizeRows = false;
             dgv.ReadOnly = true;
+            dgv.MultiSelect = false;
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
 
@@ -1696,111 +545,1515 @@ namespace Restorant_Management
             dgv.ColumnHeadersHeight = GridHeaderHeight;
             dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = SurfaceHeader,
+                BackColor = HeaderBg,
                 ForeColor = TextPrimary,
-                SelectionBackColor = SurfaceHeader,
-                SelectionForeColor = TextPrimary,
                 Font = MonoFont(9.5f, FontStyle.Bold),
+                SelectionBackColor = HeaderBg,
+                SelectionForeColor = TextPrimary,
                 Alignment = DataGridViewContentAlignment.MiddleLeft,
-                Padding = new Padding(8, 0, 8, 0)
+                Padding = new Padding(10, 0, 10, 0)
             };
 
             dgv.RowTemplate.Height = GridRowHeight;
             dgv.DefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = SurfacePrimary,
+                BackColor = SurfaceBg,
                 ForeColor = TextPrimary,
-                SelectionBackColor = GridSelectedBg,
+                Font = UiFont(10f, FontStyle.Regular),
+                SelectionBackColor = SelectedRowBg,
                 SelectionForeColor = TextPrimary,
-                Font = SansFont(10f, FontStyle.Regular),
-                Padding = new Padding(8, 0, 8, 0)
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 10, 0)
             };
 
             dgv.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
             {
-                BackColor = SurfaceGridAlt,
+                BackColor = AltRowBg,
                 ForeColor = TextPrimary,
-                SelectionBackColor = GridSelectedBg,
+                Font = UiFont(10f, FontStyle.Regular),
+                SelectionBackColor = SelectedRowBg,
                 SelectionForeColor = TextPrimary,
-                Font = SansFont(10f, FontStyle.Regular),
-                Padding = new Padding(8, 0, 8, 0)
+                Alignment = DataGridViewContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 10, 0)
             };
 
-            // Paint a sharp 3px #D9381E left accent stripe on the selected row
-            dgv.RowPostPaint += (s, e) =>
+            dgv.CellPainting += (s, e) =>
             {
-                if ((e.State & DataGridViewElementStates.Selected) == DataGridViewElementStates.Selected)
+                if (e.RowIndex >= 0 && e.ColumnIndex == 0 && e.Graphics != null && dgv.Rows[e.RowIndex].Selected)
                 {
-                    using SolidBrush barBrush = new SolidBrush(AccentPrimary);
-                    e.Graphics.FillRectangle(barBrush, e.RowBounds.Left, e.RowBounds.Top, 3, e.RowBounds.Height - 1);
+                    e.PaintBackground(e.CellBounds, true);
+                    e.PaintContent(e.CellBounds);
+                    using (Brush b = new SolidBrush(AccentPrimary))
+                    {
+                        e.Graphics.FillRectangle(b, e.CellBounds.Left, e.CellBounds.Top, 4, e.CellBounds.Height);
+                    }
+                    e.Handled = true;
                 }
             };
         }
 
-        private static void StyleControlTree(Control root)
+        // --- 1. LOGIN FORM ---
+        private static void ApplyLoginForm(loginForm form)
         {
-            foreach (Control ctrl in root.Controls)
+            TextBox? userName = FindControl<TextBox>(form, "userName");
+            TextBox? password = FindControl<TextBox>(form, "password");
+            Button? btnLogin = FindControl<Button>(form, "login");
+            Button? btnReset = FindControl<Button>(form, "passwordReset");
+            Button? btnRegister = FindControl<Button>(form, "register");
+            Button? btnGuest = FindControl<Button>(form, "btnGuest");
+
+            form.Text = "RESTORAN POS // OTURUM AC";
+            form.MinimumSize = new Size(760, 580);
+            form.ClientSize = new Size(960, 640);
+
+            Panel body = ConfigureFormBase(form, "POS TERMINALI // SISTEM GIRISI", "DURUM: HAZIR // YETKILENDIRME");
+
+            const int cardW = 440;
+            const int innerW = cardW - 56;
+            Panel card = CreateSurfaceCard(cardW, true);
+
+            FlowLayoutPanel stack = new FlowLayoutPanel
             {
-                EnableDoubleBuffering(ctrl);
-                if (ctrl is Button btn) StyleButton(btn, ButtonRole.Secondary);
-                else if (ctrl is DataGridView dgv) StyleDataGridView(dgv);
-                else if (ctrl is Panel || ctrl is GroupBox || ctrl is FlowLayoutPanel)
-                {
-                    ctrl.BackColor = SurfacePrimary;
-                    ctrl.ForeColor = TextPrimary;
-                }
-                if (ctrl.HasChildren) StyleControlTree(ctrl);
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(innerW, 0),
+                MaximumSize = new Size(innerW, 0),
+                Location = new Point(28, 28),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            Label title = CreateSectionTitle("KIMLIK DOGRULAMA", innerW);
+            title.Margin = new Padding(0, 0, 0, 2);
+            Label sub = CreateSectionSubtitle("TERMİNAL ERİŞİMİ İÇİN KULLANICI BİLGİLERİNİ GİRİN", innerW);
+            sub.Margin = new Padding(0, 0, 0, 16);
+            Panel div1 = CreateDivider(innerW);
+            div1.Margin = new Padding(0, 0, 0, 18);
+
+            stack.Controls.Add(title);
+            stack.Controls.Add(sub);
+            stack.Controls.Add(div1);
+
+            if (userName != null)
+            {
+                Label lblU = CreateFieldLabel("KULLANICI ADI", innerW);
+                Panel wrapU = WrapInputControl(userName, innerW);
+                wrapU.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(lblU);
+                stack.Controls.Add(wrapU);
             }
+
+            if (password != null)
+            {
+                Label lblP = CreateFieldLabel("SIFRE", innerW);
+                Panel wrapP = WrapInputControl(password, innerW);
+                wrapP.Margin = new Padding(0, 0, 0, BlockGap);
+                stack.Controls.Add(lblP);
+                stack.Controls.Add(wrapP);
+            }
+
+            if (btnLogin != null)
+            {
+                StyleButton(btnLogin, ButtonRole.Primary, ButtonHeight, "GIRIS YAP");
+                btnLogin.Width = innerW;
+                btnLogin.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(btnLogin);
+            }
+
+            // Yan yana iki ikincil aksiyon (Kayıt Ol / Şifremi Unuttum)
+            TableLayoutPanel splitRow = new TableLayoutPanel
+            {
+                ColumnCount = 3,
+                RowCount = 1,
+                Width = innerW,
+                Height = ButtonHeight,
+                Margin = new Padding(0, 0, 0, Gap),
+                BackColor = Color.Transparent
+            };
+            int halfW = (innerW - Gap) / 2;
+            splitRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, halfW));
+            splitRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Gap));
+            splitRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, innerW - halfW - Gap));
+            splitRow.RowStyles.Add(new RowStyle(SizeType.Absolute, ButtonHeight));
+
+            if (btnRegister != null)
+            {
+                StyleButton(btnRegister, ButtonRole.Secondary, ButtonHeight, "KAYIT OL");
+                btnRegister.Dock = DockStyle.Fill;
+                btnRegister.Margin = Padding.Empty;
+                splitRow.Controls.Add(btnRegister, 0, 0);
+            }
+
+            if (btnReset != null)
+            {
+                StyleButton(btnReset, ButtonRole.Secondary, ButtonHeight, "SIFREMI UNUTTUM");
+                btnReset.Dock = DockStyle.Fill;
+                btnReset.Margin = Padding.Empty;
+                splitRow.Controls.Add(btnReset, 2, 0);
+            }
+
+            stack.Controls.Add(splitRow);
+
+            if (btnGuest != null)
+            {
+                Panel div2 = CreateDivider(innerW);
+                div2.Margin = new Padding(0, 4, 0, Gap);
+                stack.Controls.Add(div2);
+
+                StyleButton(btnGuest, ButtonRole.Secondary, ButtonHeight, "MISAFIR GIRISI");
+                btnGuest.Width = innerW;
+                btnGuest.FlatAppearance.BorderColor = BorderSubtle;
+                btnGuest.ForeColor = TextSecondary;
+                btnGuest.Margin = Padding.Empty;
+                stack.Controls.Add(btnGuest);
+            }
+
+            card.Controls.Add(stack);
+            card.Height = stack.PreferredSize.Height + 56;
+            body.Controls.Add(card);
+            CenterControlInParent(body, card);
+
+            form.ResumeLayout(true);
         }
 
-        // =====================================================================
-        // 9. HELPERS (GDI+ Borders, DoubleBuffering, Recursive Control Finder)
-        // =====================================================================
-
-        private static void AttachSharpBorder(Control control, Color color, int thickness)
+        // --- 2. REGISTER FORM ---
+        private static void ApplyRegisterForm(register form)
         {
-            EnableDoubleBuffering(control);
-            control.Resize += (s, e) => control.Invalidate();
-            control.Paint += (s, e) =>
+            TextBox? tbUser = FindControl<TextBox>(form, "username");
+            TextBox? tbPass = FindControl<TextBox>(form, "password");
+            TextBox? tbMail = FindControl<TextBox>(form, "maill");
+            ComboBox? cbAccess = FindControl<ComboBox>(form, "access");
+            Button? btnReg = FindControl<Button>(form, "registerButton");
+
+            form.Text = "RESTORAN POS // KULLANICI KAYDI";
+            form.MinimumSize = new Size(760, 580);
+            form.ClientSize = new Size(960, 640);
+
+            string statusText = ActiveUser.role == 1 ? "MOD: YONETICI KAYDI" : "MOD: YENI UYELIK";
+            Panel body = ConfigureFormBase(form, "HESAP YONETIMI // KULLANICI KAYDI", statusText);
+
+            const int cardW = 440;
+            const int innerW = cardW - 56;
+            Panel card = CreateSurfaceCard(cardW, true);
+
+            FlowLayoutPanel stack = new FlowLayoutPanel
             {
-                using Pen pen = new Pen(color, thickness);
-                if (thickness == 1)
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(innerW, 0),
+                MaximumSize = new Size(innerW, 0),
+                Location = new Point(28, 28),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            Label title = CreateSectionTitle("YENI KULLANICI OLUSTUR", innerW);
+            title.Margin = new Padding(0, 0, 0, 2);
+            Label sub = CreateSectionSubtitle("E-POSTA DOGRULAMASI ILE HESAP AKTIVASYONU", innerW);
+            sub.Margin = new Padding(0, 0, 0, 16);
+            Panel div = CreateDivider(innerW);
+            div.Margin = new Padding(0, 0, 0, 18);
+
+            stack.Controls.Add(title);
+            stack.Controls.Add(sub);
+            stack.Controls.Add(div);
+
+            if (tbUser != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("KULLANICI ADI", innerW));
+                Panel wrap = WrapInputControl(tbUser, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (tbPass != null)
+            {
+                tbPass.UseSystemPasswordChar = true;
+                stack.Controls.Add(CreateFieldLabel("SIFRE", innerW));
+                Panel wrap = WrapInputControl(tbPass, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (tbMail != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("E-POSTA ADRESI", innerW));
+                Panel wrap = WrapInputControl(tbMail, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (cbAccess != null)
+            {
+                Label lblRole = CreateFieldLabel("YETKI SEVIYESI", innerW);
+                lblRole.Visible = cbAccess.Visible;
+                cbAccess.VisibleChanged += (s, e) => lblRole.Visible = cbAccess.Visible;
+                Panel wrap = WrapInputControl(cbAccess, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(lblRole);
+                stack.Controls.Add(wrap);
+            }
+
+            if (btnReg != null)
+            {
+                StyleButton(btnReg, ButtonRole.Primary, ButtonHeight, "KAYIT ET");
+                btnReg.Width = innerW;
+                btnReg.Margin = new Padding(0, 8, 0, 0);
+                stack.Controls.Add(btnReg);
+            }
+
+            void SyncCardHeight()
+            {
+                card.Height = stack.PreferredSize.Height + 56;
+            }
+
+            card.Controls.Add(stack);
+            SyncCardHeight();
+            stack.SizeChanged += (s, e) => SyncCardHeight();
+            body.Controls.Add(card);
+            CenterControlInParent(body, card);
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 3. RESET PASSWORD FORM ---
+        private static void ApplyResetPasswordForm(resetPassword form)
+        {
+            TextBox? rstEmail = FindControl<TextBox>(form, "rstEmail");
+            Button? btnResetPsw = FindControl<Button>(form, "btnResetPsw");
+            TextBox? txtCode = FindControl<TextBox>(form, "txtCode");
+            Button? btnCheckCode = FindControl<Button>(form, "btnCheckCode");
+            TextBox? txtNewPsw = FindControl<TextBox>(form, "txtNewPsw");
+            TextBox? txtNewPsw2 = FindControl<TextBox>(form, "txtNewPsw2");
+            Button? btnChangePsw = FindControl<Button>(form, "btnChangePsw");
+
+            form.Text = "RESTORAN POS // SIFRE SIFIRLAMA";
+            form.MinimumSize = new Size(760, 580);
+            form.ClientSize = new Size(960, 680);
+
+            Panel body = ConfigureFormBase(form, "KIMLIK KURTARMA // SIFRE SIFIRLAMA", "3 ADIMLI DOGRULAMA");
+
+            const int cardW = 440;
+            const int innerW = cardW - 56;
+            Panel card = CreateSurfaceCard(cardW, true);
+
+            FlowLayoutPanel stack = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(innerW, 0),
+                MaximumSize = new Size(innerW, 0),
+                Location = new Point(28, 28),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            Label title = CreateSectionTitle("SIFRE SIFIRLAMA PROSEDURU", innerW);
+            title.Margin = new Padding(0, 0, 0, 2);
+            Label sub = CreateSectionSubtitle("KAYITLI E-POSTA ADRESINIZE KOD GONDERIN", innerW);
+            sub.Margin = new Padding(0, 0, 0, 16);
+            Panel div1 = CreateDivider(innerW);
+            div1.Margin = new Padding(0, 0, 0, 16);
+
+            stack.Controls.Add(title);
+            stack.Controls.Add(sub);
+            stack.Controls.Add(div1);
+
+            if (rstEmail != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("1. KAYITLI E-POSTA", innerW));
+                Panel wrap = WrapInputControl(rstEmail, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (btnResetPsw != null)
+            {
+                StyleButton(btnResetPsw, ButtonRole.Primary, ButtonHeight, "KOD GONDER");
+                btnResetPsw.Width = innerW;
+                btnResetPsw.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(btnResetPsw);
+            }
+
+            if (txtCode != null)
+            {
+                Panel div2 = CreateDivider(innerW);
+                div2.Margin = new Padding(0, 4, 0, 12);
+                div2.Visible = txtCode.Visible;
+                Label lblCode = CreateFieldLabel("2. DOGRULAMA KODU", innerW);
+                lblCode.Visible = txtCode.Visible;
+                Panel wrap = WrapInputControl(txtCode, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+
+                txtCode.VisibleChanged += (s, e) =>
                 {
-                    e.Graphics.DrawRectangle(pen, 0, 0, control.Width - 1, control.Height - 1);
+                    div2.Visible = txtCode.Visible;
+                    lblCode.Visible = txtCode.Visible;
+                };
+
+                stack.Controls.Add(div2);
+                stack.Controls.Add(lblCode);
+                stack.Controls.Add(wrap);
+            }
+
+            if (btnCheckCode != null)
+            {
+                StyleButton(btnCheckCode, ButtonRole.Warning, ButtonHeight, "DOGRULA");
+                btnCheckCode.Width = innerW;
+                btnCheckCode.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(btnCheckCode);
+            }
+
+            if (txtNewPsw != null)
+            {
+                txtNewPsw.UseSystemPasswordChar = true;
+                Panel div3 = CreateDivider(innerW);
+                div3.Margin = new Padding(0, 4, 0, 12);
+                div3.Visible = txtNewPsw.Visible;
+                Label lblP1 = CreateFieldLabel("3. YENI SIFRE", innerW);
+                lblP1.Visible = txtNewPsw.Visible;
+                Panel wrap = WrapInputControl(txtNewPsw, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+
+                txtNewPsw.VisibleChanged += (s, e) =>
+                {
+                    div3.Visible = txtNewPsw.Visible;
+                    lblP1.Visible = txtNewPsw.Visible;
+                };
+
+                stack.Controls.Add(div3);
+                stack.Controls.Add(lblP1);
+                stack.Controls.Add(wrap);
+            }
+
+            if (txtNewPsw2 != null)
+            {
+                txtNewPsw2.UseSystemPasswordChar = true;
+                Label lblP2 = CreateFieldLabel("YENI SIFRE (TEKRAR)", innerW);
+                lblP2.Visible = txtNewPsw2.Visible;
+                Panel wrap = WrapInputControl(txtNewPsw2, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+
+                txtNewPsw2.VisibleChanged += (s, e) => { lblP2.Visible = txtNewPsw2.Visible; };
+
+                stack.Controls.Add(lblP2);
+                stack.Controls.Add(wrap);
+            }
+
+            if (btnChangePsw != null)
+            {
+                StyleButton(btnChangePsw, ButtonRole.Success, ButtonHeight, "ONAYLA");
+                btnChangePsw.Width = innerW;
+                btnChangePsw.Margin = new Padding(0, 4, 0, 0);
+                stack.Controls.Add(btnChangePsw);
+            }
+
+            void SyncCardHeight()
+            {
+                card.Height = stack.PreferredSize.Height + 56;
+            }
+
+            card.Controls.Add(stack);
+            SyncCardHeight();
+            stack.SizeChanged += (s, e) => SyncCardHeight();
+            body.Controls.Add(card);
+            CenterControlInParent(body, card);
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 4. AUTHENTICATION CODE DIALOG ---
+        private static void ApplyAuthenticationCodeForm(AuthenticationCode form)
+        {
+            TextBox? authKey = FindControl<TextBox>(form, "authKey");
+            Button? button1 = FindControl<Button>(form, "button1");
+
+            form.Text = "RESTORAN POS // KOD DOGRULAMA";
+            form.MinimumSize = new Size(480, 340);
+            form.ClientSize = new Size(560, 380);
+
+            Panel body = ConfigureFormBase(form, "GUVENLIK // KOD DOGRULAMA", "E-POSTA ONAYI");
+
+            const int cardW = 380;
+            const int innerW = cardW - 56;
+            Panel card = CreateSurfaceCard(cardW, true);
+
+            FlowLayoutPanel stack = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(innerW, 0),
+                MaximumSize = new Size(innerW, 0),
+                Location = new Point(28, 28),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            Label title = CreateSectionTitle("DOGRULAMA KODU", innerW);
+            title.Margin = new Padding(0, 0, 0, 2);
+            Label sub = CreateSectionSubtitle("6 HANELI ONAY KODUNU ASAGIYA GIRIN", innerW);
+            sub.Margin = new Padding(0, 0, 0, 16);
+
+            stack.Controls.Add(title);
+            stack.Controls.Add(sub);
+
+            if (authKey != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("ONAY KODU", innerW));
+                Panel wrap = WrapInputControl(authKey, innerW);
+                authKey.Font = MonoFont(13f, FontStyle.Bold);
+                authKey.TextAlign = HorizontalAlignment.Center;
+                wrap.Margin = new Padding(0, 0, 0, BlockGap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (button1 != null)
+            {
+                string btnText = button1.Text == "button1" ? "DOGRULA" : button1.Text;
+                StyleButton(button1, ButtonRole.Primary, ButtonHeight, btnText);
+                button1.Width = innerW;
+                button1.Margin = Padding.Empty;
+                stack.Controls.Add(button1);
+            }
+
+            card.Controls.Add(stack);
+            card.Height = stack.PreferredSize.Height + 56;
+            body.Controls.Add(card);
+            CenterControlInParent(body, card);
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 5. HOME SCREEN (ANA POS & MENÜ EKRANI) ---
+        private static void ApplyHomeScreen(homeScreen form)
+        {
+            FlowLayoutPanel? products = FindControl<FlowLayoutPanel>(form, "products");
+            FlowLayoutPanel? cart = FindControl<FlowLayoutPanel>(form, "cart");
+            Button? getAll = FindControl<Button>(form, "getAll");
+            Button? getFoods = FindControl<Button>(form, "getFoods");
+            Button? getDeserts = FindControl<Button>(form, "getDeserts");
+            Button? getBvg = FindControl<Button>(form, "getBvg");
+            NumericUpDown? tableNo = FindControl<NumericUpDown>(form, "tableNo");
+            Button? btnConfirmOrder = FindControl<Button>(form, "btnConfirmOrder");
+            Label? label1 = FindControl<Label>(form, "label1");
+            Label? lblTotPrice = FindControl<Label>(form, "lblTotPrice");
+            Label? lblUser = FindControl<Label>(form, "lblUser");
+            Button? addProductBtn = FindControl<Button>(form, "addProduct");
+            Button? adminPanelBtn = FindControl<Button>(form, "adminPanel");
+
+            form.Text = "RESTORAN POS // SIPARIS TERMINALI";
+            form.MinimumSize = new Size(1160, 720);
+            form.ClientSize = new Size(1480, 860);
+
+            Panel body = ConfigureFormBase(form, "POS TERMINALI // MENU & SIPARIS", "CEVRIMICI", lblUser);
+
+            // Ortalanmış simetrik ana ızgara (çok geniş monitörlerde max 1620px merkezlenir)
+            Panel workspaceHost = new Panel
+            {
+                Name = "_ibWorkspaceHost",
+                BackColor = Color.Transparent
+            };
+            EnableDoubleBuffering(workspaceHost);
+
+            void LayoutWorkspace()
+            {
+                int availW = Math.Max(400, body.ClientSize.Width - body.Padding.Horizontal);
+                int availH = Math.Max(300, body.ClientSize.Height - body.Padding.Vertical);
+                int targetW = Math.Min(availW, 1620);
+                workspaceHost.Size = new Size(targetW, availH);
+                workspaceHost.Location = new Point(body.Padding.Left + (availW - targetW) / 2, body.Padding.Top);
+            }
+
+            TableLayoutPanel mainSplit = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 3,
+                RowCount = 1,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            mainSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            mainSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, BlockGap));
+            mainSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 450F));
+            mainSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // --- SOL KOLON: KATEGORİ FİLTRE ÇUBUĞU + ÜRÜN IZGARASI ---
+            Panel leftSurface = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = SurfaceBg,
+                Padding = new Padding(16)
+            };
+            EnableDoubleBuffering(leftSurface);
+            AttachBrutalistBorder(leftSurface, BorderSubtle, 1);
+
+            TableLayoutPanel leftLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
+            leftLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 14F));
+            leftLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // Kategori Filtre Barı (4 eşit sütun, simetrik)
+            TableLayoutPanel filterBar = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 4,
+                RowCount = 1,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            for (int i = 0; i < 4; i++)
+            {
+                filterBar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            }
+            filterBar.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            Button?[] catButtons = new[] { getAll, getFoods, getDeserts, getBvg };
+            string[] catTitles = new[] { "HEPSI", "YEMEKLER", "TATLILAR", "ICECEKLER" };
+
+            void SetActiveCategoryButton(Button? active)
+            {
+                foreach (Button? b in catButtons)
+                {
+                    if (b == null) continue;
+                    bool isActive = b == active;
+                    b.BackColor = isActive ? AccentPrimary : InputBg;
+                    b.FlatAppearance.BorderSize = isActive ? 2 : 1;
+                    b.FlatAppearance.BorderColor = isActive ? AccentHover : BorderStrong;
+                    b.FlatAppearance.MouseOverBackColor = isActive ? AccentHover : HeaderBg;
                 }
-                else
+            }
+
+            for (int i = 0; i < catButtons.Length; i++)
+            {
+                Button? btn = catButtons[i];
+                if (btn == null) continue;
+                StyleButton(btn, i == 0 ? ButtonRole.Primary : ButtonRole.Secondary, ButtonHeight, catTitles[i]);
+                btn.Dock = DockStyle.Fill;
+                btn.Margin = new Padding(i == 0 ? 0 : 6, 4, i == catButtons.Length - 1 ? 0 : 6, 4);
+                Button captured = btn;
+                btn.Click += (s, e) => SetActiveCategoryButton(captured);
+                filterBar.Controls.Add(btn, i, 0);
+            }
+
+            Panel filterDivider = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 2,
+                BackColor = BorderSubtle,
+                Margin = new Padding(0, 6, 0, 6)
+            };
+
+            if (products != null)
+            {
+                products.Dock = DockStyle.Fill;
+                products.BackColor = CanvasBg;
+                products.AutoScroll = true;
+                products.WrapContents = true;
+                products.Padding = new Padding(10);
+                products.BorderStyle = BorderStyle.FixedSingle;
+                EnableDoubleBuffering(products);
+            }
+
+            leftLayout.Controls.Add(filterBar, 0, 0);
+            leftLayout.Controls.Add(filterDivider, 0, 1);
+            if (products != null) leftLayout.Controls.Add(products, 0, 2);
+            leftSurface.Controls.Add(leftLayout);
+
+            // --- SAĞ KOLON: SİPARİŞ SEPETİ & ÖDEME / YÖNETİM ---
+            Panel rightSurface = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = SurfaceBg,
+                Padding = new Padding(16)
+            };
+            EnableDoubleBuffering(rightSurface);
+            AttachBrutalistBorder(rightSurface, BorderStrong, 1, AccentPrimary, 3);
+
+            TableLayoutPanel rightLayout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            rightLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            rightLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            rightLayout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Label cartHeader = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "AKTIF SIPARIS SEPETI",
+                Font = MonoFont(10.5f, FontStyle.Bold),
+                ForeColor = TextPrimary,
+                BackColor = HeaderBg,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 10, 0),
+                Margin = new Padding(0, 0, 0, 8)
+            };
+            AttachBrutalistBorder(cartHeader, BorderSubtle, 1);
+
+            if (cart != null)
+            {
+                cart.Dock = DockStyle.Fill;
+                cart.FlowDirection = FlowDirection.TopDown;
+                cart.WrapContents = false;
+                cart.AutoScroll = true;
+                cart.BackColor = CanvasBg;
+                cart.BorderStyle = BorderStyle.FixedSingle;
+                cart.Padding = new Padding(6);
+                cart.Margin = new Padding(0, 8, 0, 12);
+                EnableDoubleBuffering(cart);
+
+                cart.Resize += (s, e) =>
                 {
-                    e.Graphics.DrawRectangle(pen, 1, 1, control.Width - 2, control.Height - 2);
+                    int targetItemW = Math.Max(220, cart.ClientSize.Width - 25);
+                    foreach (Control c in cart.Controls)
+                    {
+                        c.Width = targetItemW;
+                    }
+                };
+            }
+
+            // Alt Checkout & Admin Blok
+            Panel footerBlock = new Panel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = new Padding(0, 4, 0, 0)
+            };
+
+            FlowLayoutPanel footerStack = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            const int sideInnerW = 418;
+
+            // Masa No + Toplam Tutar özet kutusu
+            Panel summaryBox = new Panel
+            {
+                Width = sideInnerW,
+                Height = 76,
+                BackColor = HeaderBg,
+                Margin = new Padding(0, 0, 0, Gap),
+                Padding = new Padding(12, 8, 12, 8)
+            };
+            AttachBrutalistBorder(summaryBox, BorderStrong, 1);
+
+            TableLayoutPanel sumGrid = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 2,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            sumGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116F));
+            sumGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            sumGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
+            sumGrid.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+
+            Label lblTableCaption = new Label
+            {
+                Dock = DockStyle.Fill,
+                Text = "MASA NO",
+                Font = MonoFont(8.5f, FontStyle.Bold),
+                ForeColor = TextSecondary,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            sumGrid.Controls.Add(lblTableCaption, 0, 0);
+
+            if (label1 != null)
+            {
+                label1.AutoSize = false;
+                label1.Dock = DockStyle.Fill;
+                label1.Text = "TOPLAM TUTAR";
+                label1.Font = MonoFont(8.5f, FontStyle.Bold);
+                label1.ForeColor = TextSecondary;
+                label1.BackColor = Color.Transparent;
+                label1.TextAlign = ContentAlignment.MiddleRight;
+                sumGrid.Controls.Add(label1, 1, 0);
+            }
+
+            if (tableNo != null)
+            {
+                Panel wrapTable = WrapInputControl(tableNo, 100);
+                wrapTable.Margin = new Padding(0, 2, 0, 0);
+                sumGrid.Controls.Add(wrapTable, 0, 1);
+            }
+
+            if (lblTotPrice != null)
+            {
+                lblTotPrice.AutoSize = false;
+                lblTotPrice.Dock = DockStyle.Fill;
+                lblTotPrice.Font = MonoFont(16f, FontStyle.Bold);
+                lblTotPrice.ForeColor = TextPrimary;
+                lblTotPrice.BackColor = Color.Transparent;
+                lblTotPrice.TextAlign = ContentAlignment.MiddleRight;
+                sumGrid.Controls.Add(lblTotPrice, 1, 1);
+            }
+
+            summaryBox.Controls.Add(sumGrid);
+            footerStack.Controls.Add(summaryBox);
+
+            if (btnConfirmOrder != null)
+            {
+                StyleButton(btnConfirmOrder, ButtonRole.Primary, ButtonHeight, "SIPARISI GONDER");
+                btnConfirmOrder.Width = sideInnerW;
+                btnConfirmOrder.Margin = new Padding(0, 0, 0, Gap);
+                footerStack.Controls.Add(btnConfirmOrder);
+            }
+
+            // Yönetici aksiyonları (Görünürlük homeScreen_Load içindeki role göre korunur)
+            bool showAdminRow = (addProductBtn != null && addProductBtn.Visible) || (adminPanelBtn != null && adminPanelBtn.Visible);
+            if (addProductBtn != null || adminPanelBtn != null)
+            {
+                TableLayoutPanel adminRow = new TableLayoutPanel
+                {
+                    ColumnCount = 3,
+                    RowCount = 1,
+                    Width = sideInnerW,
+                    Height = ButtonHeight,
+                    Margin = Padding.Empty,
+                    BackColor = Color.Transparent,
+                    Visible = showAdminRow
+                };
+                int halfSide = (sideInnerW - Gap) / 2;
+                adminRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, halfSide));
+                adminRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Gap));
+                adminRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, sideInnerW - halfSide - Gap));
+                adminRow.RowStyles.Add(new RowStyle(SizeType.Absolute, ButtonHeight));
+
+                if (addProductBtn != null)
+                {
+                    StyleButton(addProductBtn, ButtonRole.Secondary, ButtonHeight, "URUN EKLE");
+                    addProductBtn.Dock = DockStyle.Fill;
+                    addProductBtn.Margin = Padding.Empty;
+                    adminRow.Controls.Add(addProductBtn, 0, 0);
+                }
+
+                if (adminPanelBtn != null)
+                {
+                    StyleButton(adminPanelBtn, ButtonRole.Secondary, ButtonHeight, "KULLANICI EKLE");
+                    adminPanelBtn.Dock = DockStyle.Fill;
+                    adminPanelBtn.Margin = Padding.Empty;
+                    adminRow.Controls.Add(adminPanelBtn, 2, 0);
+                }
+
+                footerStack.Controls.Add(adminRow);
+            }
+
+            footerBlock.Controls.Add(footerStack);
+
+            rightLayout.Controls.Add(cartHeader, 0, 0);
+            if (cart != null) rightLayout.Controls.Add(cart, 0, 1);
+            rightLayout.Controls.Add(footerBlock, 0, 2);
+            rightSurface.Controls.Add(rightLayout);
+
+            mainSplit.Controls.Add(leftSurface, 0, 0);
+            mainSplit.Controls.Add(rightSurface, 2, 0);
+
+            workspaceHost.Controls.Add(mainSplit);
+            body.Controls.Add(workspaceHost);
+            LayoutWorkspace();
+            body.Resize += (s, e) => LayoutWorkspace();
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 6. ADD PRODUCT FORM ---
+        private static void ApplyAddProductForm(addProduct form)
+        {
+            TextBox? foodName = FindControl<TextBox>(form, "foodName");
+            TextBox? foodPrice = FindControl<TextBox>(form, "foodPrice");
+            ComboBox? type = FindControl<ComboBox>(form, "type");
+            TextBox? textBox1 = FindControl<TextBox>(form, "textBox1");
+            Button? addProd = FindControl<Button>(form, "addProd");
+            Button? addPicture = FindControl<Button>(form, "addPicture");
+
+            form.Text = "RESTORAN POS // YENI URUN EKLE";
+            form.MinimumSize = new Size(760, 580);
+            form.ClientSize = new Size(960, 640);
+
+            Panel body = ConfigureFormBase(form, "ENVANTER YONETIMI // URUN EKLE", "KATALOG KAYDI");
+
+            const int cardW = 460;
+            const int innerW = cardW - 56;
+            Panel card = CreateSurfaceCard(cardW, true);
+
+            FlowLayoutPanel stack = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                MinimumSize = new Size(innerW, 0),
+                MaximumSize = new Size(innerW, 0),
+                Location = new Point(28, 28),
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+
+            Label title = CreateSectionTitle("URUN BILGILERI", innerW);
+            title.Margin = new Padding(0, 0, 0, 2);
+            Label sub = CreateSectionSubtitle("MENU KATALOGUNA YENI URUN TANIMLA", innerW);
+            sub.Margin = new Padding(0, 0, 0, 16);
+            Panel div = CreateDivider(innerW);
+            div.Margin = new Padding(0, 0, 0, 18);
+
+            stack.Controls.Add(title);
+            stack.Controls.Add(sub);
+            stack.Controls.Add(div);
+
+            if (foodName != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("URUN ADI", innerW));
+                Panel wrap = WrapInputControl(foodName, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (foodPrice != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("BIRIM FIYAT (TL)", innerW));
+                Panel wrap = WrapInputControl(foodPrice, innerW);
+                foodPrice.Font = MonoFont(10.5f, FontStyle.Bold);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (type != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("KATEGORI", innerW));
+                Panel wrap = WrapInputControl(type, innerW);
+                wrap.Margin = new Padding(0, 0, 0, Gap);
+                stack.Controls.Add(wrap);
+            }
+
+            if (textBox1 != null)
+            {
+                stack.Controls.Add(CreateFieldLabel("URUN KODU", innerW));
+                Panel wrap = WrapInputControl(textBox1, innerW);
+                textBox1.Font = MonoFont(10.5f, FontStyle.Bold);
+                wrap.Margin = new Padding(0, 0, 0, BlockGap);
+                stack.Controls.Add(wrap);
+            }
+
+            TableLayoutPanel btnRow = new TableLayoutPanel
+            {
+                ColumnCount = 3,
+                RowCount = 1,
+                Width = innerW,
+                Height = ButtonHeight,
+                Margin = Padding.Empty,
+                BackColor = Color.Transparent
+            };
+            int halfW = (innerW - Gap) / 2;
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, halfW));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Gap));
+            btnRow.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, innerW - halfW - Gap));
+            btnRow.RowStyles.Add(new RowStyle(SizeType.Absolute, ButtonHeight));
+
+            if (addPicture != null)
+            {
+                string picText = addPicture.Text == "button1" ? "GORSEL SEC" : addPicture.Text;
+                StyleButton(addPicture, ButtonRole.Secondary, ButtonHeight, picText);
+                addPicture.Dock = DockStyle.Fill;
+                addPicture.Margin = Padding.Empty;
+                btnRow.Controls.Add(addPicture, 0, 0);
+            }
+
+            if (addProd != null)
+            {
+                StyleButton(addProd, ButtonRole.Primary, ButtonHeight, "URUN EKLE");
+                addProd.Dock = DockStyle.Fill;
+                addProd.Margin = Padding.Empty;
+                btnRow.Controls.Add(addProd, 2, 0);
+            }
+
+            stack.Controls.Add(btnRow);
+
+            card.Controls.Add(stack);
+            card.Height = stack.PreferredSize.Height + 56;
+            body.Controls.Add(card);
+            CenterControlInParent(body, card);
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 7. ADMIN PANEL FORM ---
+        private static void ApplyAdminPanelForm(adminPanel form)
+        {
+            DataGridView? salesDetails = FindControl<DataGridView>(form, "salesDetails");
+            Button? refreshData = FindControl<Button>(form, "refreshData");
+            Label? totalRevenueLabel = FindControl<Label>(form, "totalRevenueLabel");
+            Button? addUser = FindControl<Button>(form, "addUser");
+
+            form.Text = "RESTORAN POS // YONETIM & SATIS ANALIZI";
+            form.MinimumSize = new Size(980, 620);
+            form.ClientSize = new Size(1320, 780);
+
+            Panel body = ConfigureFormBase(form, "YONETIM PANELI // SATIS RAPORLARI", "CANLI VERI // SQL");
+
+            Panel workspaceHost = new Panel
+            {
+                Name = "_ibAdminHost",
+                BackColor = Color.Transparent
+            };
+            EnableDoubleBuffering(workspaceHost);
+
+            void LayoutAdmin()
+            {
+                int availW = Math.Max(400, body.ClientSize.Width - body.Padding.Horizontal);
+                int availH = Math.Max(300, body.ClientSize.Height - body.Padding.Vertical);
+                int targetW = Math.Min(availW, 1440);
+                workspaceHost.Size = new Size(targetW, availH);
+                workspaceHost.Location = new Point(body.Padding.Left + (availW - targetW) / 2, body.Padding.Top);
+            }
+
+            TableLayoutPanel layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 76F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, BlockGap));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+            // Üst KPI ve Aksiyon Şeridi
+            Panel kpiBar = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = SurfaceBg,
+                Padding = new Padding(20, 14, 20, 14)
+            };
+            EnableDoubleBuffering(kpiBar);
+            AttachBrutalistBorder(kpiBar, BorderStrong, 1);
+            kpiBar.Paint += (s, e) =>
+            {
+                using (Brush b = new SolidBrush(AccentPrimary))
+                {
+                    e.Graphics.FillRectangle(b, 0, 0, 5, kpiBar.Height);
                 }
             };
+
+            if (totalRevenueLabel != null)
+            {
+                totalRevenueLabel.AutoSize = false;
+                totalRevenueLabel.Dock = DockStyle.Left;
+                totalRevenueLabel.Width = 520;
+                totalRevenueLabel.Font = MonoFont(14f, FontStyle.Bold);
+                totalRevenueLabel.ForeColor = TextPrimary;
+                totalRevenueLabel.BackColor = Color.Transparent;
+                totalRevenueLabel.TextAlign = ContentAlignment.MiddleLeft;
+                kpiBar.Controls.Add(totalRevenueLabel);
+            }
+
+            FlowLayoutPanel actionButtons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                BackColor = Color.Transparent,
+                Margin = Padding.Empty,
+                Padding = new Padding(0, 4, 0, 0)
+            };
+
+            if (refreshData != null)
+            {
+                StyleButton(refreshData, ButtonRole.Secondary, ButtonHeight, "YENILE");
+                refreshData.Width = 160;
+                refreshData.Margin = new Padding(0, 0, Gap, 0);
+                actionButtons.Controls.Add(refreshData);
+            }
+
+            if (addUser != null)
+            {
+                string userBtnText = addUser.Text == "button1" ? "KULLANICI EKLE" : addUser.Text;
+                StyleButton(addUser, ButtonRole.Primary, ButtonHeight, userBtnText);
+                addUser.Width = 200;
+                addUser.Margin = Padding.Empty;
+                actionButtons.Controls.Add(addUser);
+            }
+
+            kpiBar.Controls.Add(actionButtons);
+
+            // Tablo Kartı
+            Panel gridCard = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = SurfaceBg,
+                Padding = new Padding(16)
+            };
+            EnableDoubleBuffering(gridCard);
+            AttachBrutalistBorder(gridCard, BorderSubtle, 1);
+
+            if (salesDetails != null)
+            {
+                salesDetails.Dock = DockStyle.Fill;
+                StyleDataGridView(salesDetails);
+                gridCard.Controls.Add(salesDetails);
+            }
+
+            layout.Controls.Add(kpiBar, 0, 0);
+            layout.Controls.Add(gridCard, 0, 2);
+
+            workspaceHost.Controls.Add(layout);
+            body.Controls.Add(workspaceHost);
+            LayoutAdmin();
+            body.Resize += (s, e) => LayoutAdmin();
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 8. KITCHEN FORM ---
+        private static void ApplyKitchenForm(KitchenForm form)
+        {
+            FlowLayoutPanel? flowKitchen = FindControl<FlowLayoutPanel>(form, "flowKitchen");
+
+            form.Text = "RESTORAN POS // MUTFAK EKRANI";
+            form.MinimumSize = new Size(920, 600);
+            form.ClientSize = new Size(1280, 760);
+
+            Panel body = ConfigureFormBase(form, "MUTFAK // SIPARIS HAZIRLIK HATTI", "AKTIF KUYRUK");
+
+            Panel centerSurface = new Panel
+            {
+                BackColor = SurfaceBg,
+                Padding = new Padding(20)
+            };
+            EnableDoubleBuffering(centerSurface);
+            AttachBrutalistBorder(centerSurface, BorderStrong, 1, AccentPrimary, 3);
+
+            void LayoutCenter()
+            {
+                int availW = Math.Max(400, body.ClientSize.Width - body.Padding.Horizontal);
+                int availH = Math.Max(300, body.ClientSize.Height - body.Padding.Vertical);
+                int targetW = Math.Min(availW, 1120);
+                centerSurface.Size = new Size(targetW, availH);
+                centerSurface.Location = new Point(body.Padding.Left + (availW - targetW) / 2, body.Padding.Top);
+            }
+
+            Label sectionLbl = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 36,
+                Text = "BEKLEYEN MUTFAK KALEMLERI",
+                Font = MonoFont(10.5f, FontStyle.Bold),
+                ForeColor = TextPrimary,
+                BackColor = HeaderBg,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12, 0, 12, 0)
+            };
+            AttachBrutalistBorder(sectionLbl, BorderSubtle, 1);
+
+            if (flowKitchen != null)
+            {
+                flowKitchen.Dock = DockStyle.Fill;
+                flowKitchen.BackColor = CanvasBg;
+                flowKitchen.AutoScroll = true;
+                flowKitchen.Padding = new Padding(12);
+                flowKitchen.BorderStyle = BorderStyle.FixedSingle;
+                EnableDoubleBuffering(flowKitchen);
+                centerSurface.Controls.Add(flowKitchen);
+            }
+
+            centerSurface.Controls.Add(sectionLbl);
+            sectionLbl.SendToBack();
+            if (flowKitchen != null) flowKitchen.BringToFront();
+
+            body.Controls.Add(centerSurface);
+            LayoutCenter();
+            body.Resize += (s, e) => LayoutCenter();
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 9. WAITER FORM ---
+        private static void ApplyWaiterForm(WaiterForm form)
+        {
+            FlowLayoutPanel? flwActiveOrders = FindControl<FlowLayoutPanel>(form, "flwActiveOrders");
+
+            form.Text = "RESTORAN POS // GARSON SERVIS PANELI";
+            form.MinimumSize = new Size(920, 600);
+            form.ClientSize = new Size(1280, 760);
+
+            Panel body = ConfigureFormBase(form, "GARSON // AKTIF SERVIS TAKIBI", "SALON DURUMU");
+
+            Panel centerSurface = new Panel
+            {
+                BackColor = SurfaceBg,
+                Padding = new Padding(20)
+            };
+            EnableDoubleBuffering(centerSurface);
+            AttachBrutalistBorder(centerSurface, BorderStrong, 1, AccentPrimary, 3);
+
+            void LayoutCenter()
+            {
+                int availW = Math.Max(400, body.ClientSize.Width - body.Padding.Horizontal);
+                int availH = Math.Max(300, body.ClientSize.Height - body.Padding.Vertical);
+                int targetW = Math.Min(availW, 1120);
+                centerSurface.Size = new Size(targetW, availH);
+                centerSurface.Location = new Point(body.Padding.Left + (availW - targetW) / 2, body.Padding.Top);
+            }
+
+            Label sectionLbl = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 36,
+                Text = "AKTIF MASA SIPARISLERI",
+                Font = MonoFont(10.5f, FontStyle.Bold),
+                ForeColor = TextPrimary,
+                BackColor = HeaderBg,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(12, 0, 12, 0)
+            };
+            AttachBrutalistBorder(sectionLbl, BorderSubtle, 1);
+
+            if (flwActiveOrders != null)
+            {
+                flwActiveOrders.Dock = DockStyle.Fill;
+                flwActiveOrders.BackColor = CanvasBg;
+                flwActiveOrders.AutoScroll = true;
+                flwActiveOrders.Padding = new Padding(12);
+                flwActiveOrders.BorderStyle = BorderStyle.FixedSingle;
+                EnableDoubleBuffering(flwActiveOrders);
+                centerSurface.Controls.Add(flwActiveOrders);
+            }
+
+            centerSurface.Controls.Add(sectionLbl);
+            sectionLbl.SendToBack();
+            if (flwActiveOrders != null) flwActiveOrders.BringToFront();
+
+            body.Controls.Add(centerSurface);
+            LayoutCenter();
+            body.Resize += (s, e) => LayoutCenter();
+
+            form.ResumeLayout(true);
+        }
+
+        // --- 10. PRODUCT CARD (USERCONTROL) ---
+        private static void ApplyProductCard(ProductCard card)
+        {
+            PictureBox? pic = FindControl<PictureBox>(card, "productPicture");
+            Label? lblName = FindControl<Label>(card, "lblName");
+            Label? lblPrice = FindControl<Label>(card, "lblPrice");
+            Button? btnAdd = FindControl<Button>(card, "btnAdd");
+
+            card.SuspendLayout();
+            card.Size = new Size(228, 286);
+            card.BackColor = SurfaceBg;
+            card.ForeColor = TextPrimary;
+            card.Padding = new Padding(12);
+            EnableDoubleBuffering(card);
+
+            bool hovered = false;
+            card.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.None;
+                Color border = hovered ? AccentPrimary : BorderSubtle;
+                int thickness = hovered ? 2 : 1;
+                using (Pen p = new Pen(border, thickness))
+                {
+                    if (thickness == 1)
+                        e.Graphics.DrawRectangle(p, 0, 0, card.Width - 1, card.Height - 1);
+                    else
+                        e.Graphics.DrawRectangle(p, 1, 1, card.Width - 2, card.Height - 2);
+                }
+                using (Brush topBar = new SolidBrush(hovered ? AccentPrimary : BorderStrong))
+                {
+                    e.Graphics.FillRectangle(topBar, 0, 0, card.Width, 3);
+                }
+            };
+
+            void BindHover(Control c)
+            {
+                c.MouseEnter += (s, e) => { hovered = true; card.Invalidate(); };
+                c.MouseLeave += (s, e) => { hovered = false; card.Invalidate(); };
+            }
+            BindHover(card);
+
+            const int innerW = 204;
+
+            if (pic != null)
+            {
+                pic.Location = new Point(12, 14);
+                pic.Size = new Size(innerW, 126);
+                pic.SizeMode = PictureBoxSizeMode.Zoom;
+                pic.BackColor = InputBg;
+                pic.BorderStyle = BorderStyle.FixedSingle;
+                BindHover(pic);
+            }
+
+            if (lblName != null)
+            {
+                lblName.AutoSize = false;
+                lblName.Location = new Point(12, 148);
+                lblName.Size = new Size(innerW, 42);
+                lblName.Font = UiFont(10.5f, FontStyle.Bold);
+                lblName.ForeColor = TextPrimary;
+                lblName.BackColor = Color.Transparent;
+                lblName.TextAlign = ContentAlignment.MiddleCenter;
+                lblName.AutoEllipsis = true;
+                BindHover(lblName);
+            }
+
+            if (lblPrice != null)
+            {
+                lblPrice.AutoSize = false;
+                lblPrice.Location = new Point(12, 194);
+                lblPrice.Size = new Size(innerW, 30);
+                lblPrice.Font = MonoFont(12.5f, FontStyle.Bold);
+                lblPrice.ForeColor = TextPrimary;
+                lblPrice.BackColor = HeaderBg;
+                lblPrice.TextAlign = ContentAlignment.MiddleCenter;
+                AttachBrutalistBorder(lblPrice, BorderSubtle, 1);
+                BindHover(lblPrice);
+            }
+
+            if (btnAdd != null)
+            {
+                StyleButton(btnAdd, ButtonRole.Primary, ButtonHeight, "SEPETE EKLE");
+                btnAdd.Location = new Point(12, 234);
+                btnAdd.Size = new Size(innerW, ButtonHeight);
+                BindHover(btnAdd);
+            }
+
+            card.ResumeLayout(true);
+        }
+
+        // --- 11. USER CART ITEM (USERCONTROL) ---
+        private static void ApplyUserCart(userCart item)
+        {
+            PictureBox? pic = FindControl<PictureBox>(item, "pictureShow");
+            Label? lblName = FindControl<Label>(item, "lblName");
+            Label? lblPrice = FindControl<Label>(item, "lblPrice");
+            Label? lblQty = FindControl<Label>(item, "lblQuantitiy");
+            Button? btnPlus = FindControl<Button>(item, "btnPlus");
+            Button? btnMinus = FindControl<Button>(item, "btnMinus");
+
+            item.SuspendLayout();
+            item.Size = new Size(388, 78);
+            item.BackColor = SurfaceBg;
+            item.ForeColor = TextPrimary;
+            EnableDoubleBuffering(item);
+            AttachBrutalistBorder(item, BorderSubtle, 1);
+
+            if (pic != null)
+            {
+                pic.Size = new Size(54, 54);
+                pic.Location = new Point(12, 12);
+                pic.SizeMode = PictureBoxSizeMode.Zoom;
+                pic.BackColor = InputBg;
+                pic.BorderStyle = BorderStyle.FixedSingle;
+            }
+
+            if (lblName != null)
+            {
+                lblName.AutoSize = false;
+                lblName.Font = UiFont(10f, FontStyle.Bold);
+                lblName.ForeColor = TextPrimary;
+                lblName.BackColor = Color.Transparent;
+                lblName.TextAlign = ContentAlignment.MiddleLeft;
+                lblName.AutoEllipsis = true;
+            }
+
+            if (btnMinus != null)
+            {
+                StyleButton(btnMinus, ButtonRole.Danger, SmallButtonHeight, "-1");
+                btnMinus.Size = new Size(34, SmallButtonHeight);
+            }
+
+            if (lblQty != null)
+            {
+                lblQty.AutoSize = false;
+                lblQty.Font = MonoFont(10f, FontStyle.Bold);
+                lblQty.ForeColor = TextPrimary;
+                lblQty.BackColor = HeaderBg;
+                lblQty.TextAlign = ContentAlignment.MiddleCenter;
+                lblQty.Size = new Size(40, SmallButtonHeight);
+                AttachBrutalistBorder(lblQty, BorderSubtle, 1);
+            }
+
+            if (btnPlus != null)
+            {
+                StyleButton(btnPlus, ButtonRole.Secondary, SmallButtonHeight, "+1");
+                btnPlus.Size = new Size(34, SmallButtonHeight);
+            }
+
+            if (lblPrice != null)
+            {
+                lblPrice.AutoSize = false;
+                lblPrice.Font = MonoFont(10.5f, FontStyle.Bold);
+                lblPrice.ForeColor = TextPrimary;
+                lblPrice.BackColor = Color.Transparent;
+                lblPrice.TextAlign = ContentAlignment.MiddleRight;
+                lblPrice.Size = new Size(105, SmallButtonHeight);
+            }
+
+            void LayoutCartRow()
+            {
+                int w = item.ClientSize.Width;
+                int leftEdge = pic != null ? pic.Right + 12 : 12;
+                int topY = 10;
+                int botY = 38;
+
+                if (lblName != null)
+                {
+                    lblName.Location = new Point(leftEdge, topY);
+                    lblName.Size = new Size(Math.Max(80, w - leftEdge - 12), 24);
+                }
+
+                int cursor = leftEdge;
+                if (btnMinus != null && btnMinus.Visible)
+                {
+                    btnMinus.Location = new Point(cursor, botY);
+                    cursor = btnMinus.Right + 4;
+                }
+                if (lblQty != null)
+                {
+                    lblQty.Location = new Point(cursor, botY);
+                    cursor = lblQty.Right + 4;
+                }
+                if (btnPlus != null && btnPlus.Visible)
+                {
+                    btnPlus.Location = new Point(cursor, botY);
+                }
+
+                if (lblPrice != null)
+                {
+                    lblPrice.Location = new Point(Math.Max(cursor + 8, w - 12 - lblPrice.Width), botY);
+                }
+            }
+
+            LayoutCartRow();
+            item.Resize += (s, e) => LayoutCartRow();
+            if (btnMinus != null) btnMinus.VisibleChanged += (s, e) => LayoutCartRow();
+            if (btnPlus != null) btnPlus.VisibleChanged += (s, e) => LayoutCartRow();
+
+            item.ResumeLayout(true);
+        }
+
+        // --- 12. KITCHEN ORDER TRACKER (USERCONTROL) ---
+        private static void ApplyKitchenOrderTracker(KitchenOrderTracker tracker)
+        {
+            Label? orderNumber = FindControl<Label>(tracker, "orderNumber");
+            Label? orderDetails = FindControl<Label>(tracker, "orderDetails");
+            Button? accept = FindControl<Button>(tracker, "accept");
+            Button? reject = FindControl<Button>(tracker, "reject");
+
+            tracker.SuspendLayout();
+            tracker.Size = new Size(640, 152);
+            tracker.BackColor = SurfaceBg;
+            tracker.ForeColor = TextPrimary;
+            EnableDoubleBuffering(tracker);
+            AttachBrutalistBorder(tracker, BorderStrong, 1);
+            tracker.Paint += (s, e) =>
+            {
+                using (Brush b = new SolidBrush(StatusWarning))
+                {
+                    e.Graphics.FillRectangle(b, 0, 0, 5, tracker.Height);
+                }
+            };
+
+            if (orderNumber != null)
+            {
+                orderNumber.AutoSize = false;
+                orderNumber.Location = new Point(20, 16);
+                orderNumber.Size = new Size(380, 32);
+                orderNumber.Font = MonoFont(13f, FontStyle.Bold);
+                orderNumber.ForeColor = TextPrimary;
+                orderNumber.BackColor = Color.Transparent;
+                orderNumber.TextAlign = ContentAlignment.MiddleLeft;
+            }
+
+            if (orderDetails != null)
+            {
+                orderDetails.AutoSize = false;
+                orderDetails.Location = new Point(20, 54);
+                orderDetails.Size = new Size(380, 82);
+                orderDetails.Font = UiFont(10.5f, FontStyle.Regular);
+                orderDetails.ForeColor = TextSecondary;
+                orderDetails.BackColor = Color.Transparent;
+                orderDetails.TextAlign = ContentAlignment.TopLeft;
+            }
+
+            if (accept != null)
+            {
+                StyleButton(accept, ButtonRole.Success, ButtonHeight, "KABUL ET");
+                accept.Location = new Point(424, 24);
+                accept.Size = new Size(192, ButtonHeight);
+            }
+
+            if (reject != null)
+            {
+                StyleButton(reject, ButtonRole.Danger, ButtonHeight, "REDDET");
+                reject.Location = new Point(424, 84);
+                reject.Size = new Size(192, ButtonHeight);
+            }
+
+            tracker.ResumeLayout(true);
+        }
+
+        // --- Yardımcılar ---
+        private static T? FindControl<T>(Control root, string name) where T : Control
+        {
+            Control[] matches = root.Controls.Find(name, true);
+            foreach (Control match in matches)
+            {
+                if (match is T typed) return typed;
+            }
+            return null;
         }
 
         private static void EnableDoubleBuffering(Control control)
         {
             try
             {
-                PropertyInfo? prop = typeof(Control).GetProperty(
-                    "DoubleBuffered",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
+                PropertyInfo? prop = typeof(Control).GetProperty("DoubleBuffered", BindingFlags.Instance | BindingFlags.NonPublic);
                 prop?.SetValue(control, true, null);
             }
             catch
             {
-                // Ignore if restricted on specialized native handles
+                // Platform veya kontrol desteklemiyorsa sessizce geç
             }
         }
 
-        private static Control? FindControl(Control root, string name)
+        private static void EnableDoubleBufferingRecursive(Control root)
         {
-            if (string.Equals(root.Name, name, StringComparison.Ordinal))
-                return root;
-
+            EnableDoubleBuffering(root);
             foreach (Control child in root.Controls)
             {
-                Control? found = FindControl(child, name);
-                if (found != null) return found;
+                EnableDoubleBufferingRecursive(child);
             }
-            return null;
         }
     }
 }

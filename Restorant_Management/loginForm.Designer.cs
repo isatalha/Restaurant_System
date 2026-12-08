@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class loginForm
     {
@@ -100,7 +100,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(920, 620);
+            ClientSize = new Size(960, 640);
             Controls.Add(register);
             Controls.Add(btnGuest);
             Controls.Add(passwordReset);
@@ -109,7 +109,7 @@
             Controls.Add(userName);
             Name = "loginForm";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // GIRIS";
+            Text = "Form1";
             Load += loginForm_Load;
             ResumeLayout(false);
             PerformLayout();

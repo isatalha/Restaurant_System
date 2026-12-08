@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class addProduct
     {
@@ -87,7 +87,7 @@
             addPicture.Name = "addPicture";
             addPicture.Size = new Size(94, 29);
             addPicture.TabIndex = 6;
-            addPicture.Text = "GORSEL SEC";
+            addPicture.Text = "button1";
             addPicture.UseVisualStyleBackColor = true;
             addPicture.Click += addPicture_Click;
             // 
@@ -96,7 +96,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(920, 620);
+            ClientSize = new Size(960, 640);
             Controls.Add(addPicture);
             Controls.Add(addProd);
             Controls.Add(textBox1);
@@ -105,7 +105,7 @@
             Controls.Add(foodName);
             Name = "addProduct";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // URUN EKLE";
+            Text = "addProduct";
             Load += addProduct_Load;
             ResumeLayout(false);
             PerformLayout();

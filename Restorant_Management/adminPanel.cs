@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -18,7 +18,6 @@ namespace Restorant_Management
         public adminPanel()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
 
@@ -27,7 +26,7 @@ namespace Restorant_Management
         {
             getItemStats();
             getTotalRevenue();
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         public void getItemStats()

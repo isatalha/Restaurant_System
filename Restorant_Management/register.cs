@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -23,7 +23,6 @@ namespace Restorant_Management
         public register()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
         private void register_Load(object sender, EventArgs e)
         {
@@ -34,7 +33,7 @@ namespace Restorant_Management
                 access.Visible = true;
             }
 
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void registerButton_Click(object sender, EventArgs e)

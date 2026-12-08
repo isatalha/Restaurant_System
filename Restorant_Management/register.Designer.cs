@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class register
     {
@@ -84,7 +84,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(920, 620);
+            ClientSize = new Size(960, 640);
             Controls.Add(maill);
             Controls.Add(registerButton);
             Controls.Add(access);
@@ -92,7 +92,7 @@
             Controls.Add(username);
             Name = "register";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // KAYIT";
+            Text = "register";
             Load += register_Load;
             ResumeLayout(false);
             PerformLayout();

@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Runtime.CompilerServices;
 
 namespace Restorant_Management
@@ -11,13 +11,11 @@ namespace Restorant_Management
         public loginForm()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void loginForm_Load(object sender, EventArgs e)
         {
-
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
 

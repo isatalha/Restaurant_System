@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -20,11 +20,10 @@ namespace Restorant_Management
         public KitchenOrderTracker(int orderId, string urunler)
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
             orderId = orderId;
             orderNumber.Text = "Sipariş Numarası: " + orderId.ToString();
             orderDetails.Text = urunler;
-
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void KitchenOrderTracker_Load(object sender, EventArgs e)

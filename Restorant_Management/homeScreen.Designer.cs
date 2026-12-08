@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class homeScreen
     {
@@ -176,7 +176,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(1460, 860);
+            ClientSize = new Size(1480, 860);
             Controls.Add(getBvg);
             Controls.Add(getDeserts);
             Controls.Add(getFoods);
@@ -192,7 +192,7 @@
             Controls.Add(products);
             Name = "homeScreen";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // POS TERMINALI";
+            Text = "homeScreen";
             Load += homeScreen_Load;
             ((System.ComponentModel.ISupportInitialize)tableNo).EndInit();
             ResumeLayout(false);

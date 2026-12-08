@@ -1,4 +1,4 @@
-﻿namespace Restorant_Management
+namespace Restorant_Management
 {
     partial class resetPassword
     {
@@ -104,7 +104,7 @@
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(17, 17, 17);
-            ClientSize = new Size(920, 660);
+            ClientSize = new Size(960, 680);
             Controls.Add(txtNewPsw2);
             Controls.Add(btnChangePsw);
             Controls.Add(txtNewPsw);
@@ -114,7 +114,7 @@
             Controls.Add(rstEmail);
             Name = "resetPassword";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "RESTORAN SISTEMI // SIFRE SIFIRLAMA";
+            Text = "resetPassword";
             Load += resetPassword_Load;
             ResumeLayout(false);
             PerformLayout();

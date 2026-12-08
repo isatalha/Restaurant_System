@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -37,6 +37,8 @@ namespace Restorant_Management
                 addProduct.Visible = false;
                 adminPanel.Visible = false;
             }
+
+            IndustrialBrutalistTheme.Apply(this);
         }
 
         private void getAll_Click(object sender, EventArgs e)
@@ -118,7 +120,6 @@ namespace Restorant_Management
         public homeScreen()
         {
             InitializeComponent();
-            IndustrialBrutalistTheme.Apply(this);
         }
 
 
